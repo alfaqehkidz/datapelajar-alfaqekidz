@@ -1,9 +1,10 @@
+```html
 <!DOCTYPE html>
 <html lang="ms">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Alfaqeh Kidz Workspace | Pengurusan Tadika</title>
+    <title>Alfaqeh Kidz Workspace | Pengurusan Tadika (3–6 Tahun) 2027–2030</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Quicksand -->
@@ -144,8 +145,8 @@
     <!-- ==================== KANDUNGAN UTAMA ==================== -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 space-y-4">
 
-        <!-- ==================== PAPARAN 1: DASHBOARD KESELURUHAN ==================== -->
-        <section id="dashboardView" class="space-y-4">
+        <!-- ==================== PAPARAN 1: DASHBOARD KESELURUHAN (ADMIN SAHAJA) ==================== -->
+        <section id="dashboardView" class="hidden space-y-4">
             <div class="rounded-2xl bg-white border border-slate-200/90 p-4 sm:p-5 shadow-burgundy flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div class="space-y-1 max-w-2xl">
                     <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#fdf2f4] text-[#882d3c] text-[11px] font-bold border border-[#ebd3d7]">
@@ -352,18 +353,18 @@
         </section>
 
         <!-- ==================== PAPARAN KHAS: BAHAGIAN GURU ==================== -->
-        <section id="teacherMengajiView" class="hidden space-y-4">
+        <section id="teacherMengajiView" class="space-y-4">
             <div class="rounded-2xl bg-white border border-slate-200/90 p-4 sm:p-5 shadow-burgundy flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div class="space-y-0.5 max-w-2xl">
                     <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#fdf2f4] text-[#882d3c] text-[11px] font-bold border border-[#ebd3d7]">
                         <i class="fa-solid fa-chalkboard-user"></i>
-                        <span>Bahagian Guru • Statistik Bilangan & Pecahan Tahap</span>
+                        <span>Bahagian Guru • Senarai & Bilangan Pelajar</span>
                     </div>
                     <h2 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
                         Senarai Pelajar Tadika & Transit — Sesi <span id="mengajiYearLabel" class="text-[#882d3c]">2027</span>
                     </h2>
                     <p class="text-xs text-slate-600">
-                        Graf dan statistik bilangan pelajar dipecahkan mengikut setiap tahap (3–6 Thn, Pra, KEMAS, PPKI, Tahun 1–6 & Sek Men).
+                        Paparan bilangan pelajar mengikut cawangan, jantina dan tahap (3–6 Thn, Pra, KEMAS, PPKI, Tahun 1–6 & Sek Men).
                     </p>
                 </div>
 
@@ -1324,14 +1325,9 @@
                 appState.gasUrl = savedUrl.trim();
             }
 
-            const savedAdmin = safeStorage.getItem(STORAGE_KEYS.IS_ADMIN);
-            if (savedAdmin === "true") {
-                appState.isAdminUnlocked = true;
-                appState.activeBranch = "ALL";
-            } else {
-                appState.isAdminUnlocked = false;
-                appState.activeBranch = "MENGAJI";
-            }
+            // Sentiasa bermula di Bahagian Guru apabila halaman dibuka (mod Admin perlu dibuka melalui butang Akses Admin)
+            appState.isAdminUnlocked = false;
+            appState.activeBranch = "MENGAJI";
 
             const savedStudents = safeStorage.getItem(STORAGE_KEYS.STUDENTS);
             if (savedStudents) {
@@ -3555,3 +3551,4 @@
     </script>
 </body>
 </html>
+```
