@@ -546,7 +546,15 @@
             </div>
 
             <!-- Bar Penapis Bahagian Guru -->
-            <div class="rounded-3xl bg-white border border-[#ebd3d7] p-4 sm:p-5 shadow-burgundy space-y-3">
+            <div class="rounded-3xl bg-white border border-[#ebd3d7] p-4 sm:p-5 shadow-burgundy space-y-3.5">
+                <!-- Pil Pantas Ikut Umur / Pilihan -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#f0dce0]">
+                    <div id="teacherQuickStagePills" class="flex flex-wrap items-center gap-1.5">
+                        <!-- Dijana dinamik oleh JS -->
+                    </div>
+                    <span class="text-[11px] font-bold text-[#64748b]">Pilih umur atau kategori untuk tapis senarai</span>
+                </div>
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <!-- Carian Nama / Kelas -->
                     <div class="relative">
@@ -612,22 +620,20 @@
                     </span>
                 </div>
 
-                <!-- Jadual Desktop Senarai Mengaji -->
+                <!-- Jadual Desktop Senarai Mengaji (Nama Dipilih Ngaji + Rekod No. Resit 12 Bulan) -->
                 <div class="hidden md:block rounded-2xl bg-white border border-[#a7f3d0] overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-[#ecfdf5] text-[#047857] text-xs font-bold uppercase tracking-wider border-b border-[#a7f3d0]">
                                     <th class="py-3 px-3.5 w-12 text-center">Bil</th>
-                                    <th class="py-3 px-3.5">Nama Penuh Pelajar</th>
-                                    <th class="py-3 px-3.5 text-center">Umur / Cawangan</th>
-                                    <th class="py-3 px-3.5">No. Tel Ibu / Ayah</th>
-                                    <th class="py-3 px-3.5 text-center">Status Bayar Ngaji</th>
-                                    <th class="py-3 px-3.5 text-center">No. Resit (Jika Dah Bayar)</th>
-                                    <th class="py-3 px-3.5">Catatan Guru Mengaji</th>
+                                    <th class="py-3 px-3.5 min-w-[190px]">Nama Pelajar (Mengaji)</th>
+                                    <th class="py-3 px-3 text-center">Umur / Cawangan</th>
+                                    <th class="py-3 px-3.5 min-w-[160px]">No. Tel Ibu / Ayah</th>
+                                    <th class="py-3 px-3.5 min-w-[360px]">Rekod No. Resit 12 Bulan (Jan – Dis)</th>
                                 </tr>
                             </thead>
-                            <tbody id="mengajiAutoDesktopBody" class="divide-y divide-emerald-100 text-sm">
+                            <tbody id="mengajiAutoDesktopBody" class="divide-y divide-emerald-100 text-sm align-top">
                                 <!-- Dijana oleh JS -->
                             </tbody>
                         </table>
@@ -1361,6 +1367,7 @@
             { key: "nov", label: "Nov" },
             { key: "dis", label: "Dis" }
         ];
+        const MONTHS_12 = FEE_SLOTS.filter(s => s.key !== "daftar");
 
         // safeStorage dengan fallback memori jika localStorage disekat pelayar
         const memoryFallbackStore = {};
@@ -1777,12 +1784,40 @@
             // Render Graf Guru (Semua Cawangan termasuk KM & Pecahan Kategori L/P)
             renderTeacherCharts(yr, branchVal);
 
+            // Render Pil Pantas Ikut Umur / Pilihan pada Bahagian Guru
+            const ageFilterSelect = document.getElementById("teacherAgeFilter");
+            const activeStageVal = ageFilterSelect ? ageFilterSelect.value : "ALL";
+            const quickPillsBox = document.getElementById("teacherQuickStagePills");
+            if (quickPillsBox) {
+                const quickPills = [
+                    { val: "ALL", label: "Semua", count: yearStudents.length },
+                    { val: "3 Tahun", label: "3 Thn", count: yearStudents.filter(s => s.age === "3 Tahun").length },
+                    { val: "4 Tahun", label: "4 Thn", count: yearStudents.filter(s => s.age === "4 Tahun").length },
+                    { val: "5 Tahun", label: "5 Thn", count: yearStudents.filter(s => s.age === "5 Tahun").length },
+                    { val: "6 Tahun", label: "6 Thn", count: yearStudents.filter(s => s.age === "6 Tahun").length },
+                    { val: "TRANSIT_ALL", label: "Transit Sekolah/Pra", count: transitSub.length },
+                    { val: "TADIKA_SAHAJA_5_6", label: "Tadika Sahaja (5&6)", count: yearStudents.filter(s => (s.age === "5 Tahun" || s.age === "6 Tahun") && s.package === "Tadika Sahaja").length },
+                    { val: "TADIKA_TRANSIT_5_6", label: "Tadika & Transit (5&6)", count: yearStudents.filter(s => (s.age === "5 Tahun" || s.age === "6 Tahun") && s.package === "Tadika & Transit").length }
+                ];
+                quickPillsBox.innerHTML = quickPills.map(p => {
+                    const isAct = activeStageVal === p.val;
+                    return `
+                        <button type="button" onclick="setTeacherQuickStage('${p.val}')" class="px-3 py-1 rounded-full text-xs font-bold transition inline-flex items-center gap-1.5 ${isAct ? 'bg-burgundy-gradient text-white shadow-burgundy' : 'bg-[#fdf2f4] hover:bg-[#fae4e8] text-[#5c1824] border border-[#ebd3d7]'}">
+                            <span>${p.label}</span>
+                            <span class="px-1.5 py-0.2 rounded-full text-[10px] ${isAct ? 'bg-white/20 text-white' : 'bg-white text-[#882d3c]'}">${p.count}</span>
+                        </button>
+                    `;
+                }).join("");
+            }
+
             const query = (document.getElementById("mengajiSearchInput").value || "").trim().toLowerCase();
-            const ageVal = document.getElementById("teacherAgeFilter").value;
+            const ageVal = activeStageVal;
             const genderVal = document.getElementById("teacherGenderFilter").value;
 
             const filtered = yearStudents.filter(stu => {
-                if (ageVal === "TADIKA_SAHAJA_5_6") {
+                if (ageVal === "TRANSIT_ALL") {
+                    if (!TRANSIT_STAGES.includes(stu.age) && stu.package !== "Transit Sahaja") return false;
+                } else if (ageVal === "TADIKA_SAHAJA_5_6") {
                     if (!((stu.age === "5 Tahun" || stu.age === "6 Tahun") && stu.package === "Tadika Sahaja")) return false;
                 } else if (ageVal === "TADIKA_TRANSIT_5_6") {
                     if (!((stu.age === "5 Tahun" || stu.age === "6 Tahun") && stu.package === "Tadika & Transit")) return false;
@@ -1792,9 +1827,11 @@
                 if (genderVal !== "ALL" && stu.gender !== genderVal) return false;
 
                 if (query) {
+                    const monthlyReceiptsStr = Object.values(stu.mengajiMonthlyReceipts || {}).join(" ");
                     const hay = [
                         stu.name,
                         stu.receiptNo,
+                        monthlyReceiptsStr,
                         stu.age,
                         stu.className,
                         stu.gender,
@@ -1808,7 +1845,7 @@
                 return true;
             });
 
-            // 1. Render Senarai Auto Pelajar Mengaji (Hanya pelajar yang ditanda takeMengaji === true)
+            // 1. Render Senarai Auto Pelajar Mengaji (HANYA nama yang dipilih ngaji sahaja + Rekod No. Resit 12 Bulan)
             const mengajiStudents = filtered.filter(s => Boolean(s.takeMengaji));
             document.getElementById("mengajiAutoCountBadge").textContent = `${mengajiStudents.length} Pelajar Mengaji`;
             const autoDesktopBody = document.getElementById("mengajiAutoDesktopBody");
@@ -1826,29 +1863,22 @@
                         <td class="py-3 px-3.5 text-center font-bold text-[#047857]">${idx + 1}</td>
                         <td class="py-3 px-3.5">
                             <div class="font-bold text-[#1e293b]">${escapeHtml(stu.name)}</div>
-                            <span class="text-[11px] font-bold ${stu.gender === 'Lelaki' ? 'text-sky-700' : 'text-pink-700'}">${escapeHtml(stu.gender)}</span>
+                            <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                                <span class="text-[11px] font-bold ${stu.gender === 'Lelaki' ? 'text-sky-700' : 'text-pink-700'}">${escapeHtml(stu.gender)}</span>
+                                <span class="px-2 py-0.5 rounded-full bg-[#ecfdf5] text-[#047857] border border-[#a7f3d0] text-[10px] font-bold">
+                                    ${countStudent12MonthReceipts(stu)}/12 Bulan Ada Resit
+                                </span>
+                            </div>
                         </td>
-                        <td class="py-3 px-3.5 text-center space-y-1">
+                        <td class="py-3 px-3 text-center space-y-1">
                             <span class="px-2.5 py-0.5 rounded-full bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7] text-xs font-bold block">${escapeHtml(stu.age)}</span>
                             <span class="text-[11px] font-bold text-[#5c1824] block">${escapeHtml(getBranchDisplayName(stu.branch))}</span>
                         </td>
                         <td class="py-3 px-3.5">
                             ${buildTeacherParentPhonesHtml(stu)}
                         </td>
-                        <td class="py-3 px-3.5 text-center">
-                            <button type="button" onclick="toggleTeacherMengajiPaid('${stu.id}')" class="px-3 py-1.5 rounded-full text-xs font-bold border transition inline-flex items-center gap-1.5 ${stu.mengajiPaid ? 'bg-[#047857] text-white border-[#047857]' : 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'}">
-                                <i class="fa-solid ${stu.mengajiPaid ? 'fa-circle-check' : 'fa-clock'}"></i>
-                                <span>${stu.mengajiPaid ? 'Dah Bayar' : 'Belum Bayar'}</span>
-                            </button>
-                        </td>
-                        <td class="py-3 px-3.5 text-center">
-                            ${stu.mengajiPaid
-                                ? `<input type="text" value="${escapeHtml(stu.receiptNo || "")}" onchange="updateStudentReceiptNo('${stu.id}', this.value)" placeholder="No. Resit..." class="w-32 px-3 py-1.5 rounded-full bg-[#ecfdf5] border border-[#a7f3d0] focus:border-[#047857] focus:bg-white focus:outline-none text-xs font-bold text-center text-[#047857]">`
-                                : `<span class="text-[11px] font-semibold text-slate-400 italic">${stu.receiptNo ? escapeHtml(stu.receiptNo) : 'Belum bayar'}</span>`
-                            }
-                        </td>
                         <td class="py-3 px-3.5">
-                            <input type="text" value="${escapeHtml(stu.mengajiNote || "")}" onchange="updateTeacherMengajiNote('${stu.id}', this.value)" placeholder="Catatan ngaji..." class="w-full min-w-[150px] px-3 py-1.5 rounded-xl bg-[#fdf2f4] border border-[#ebd3d7] focus:border-[#882d3c] focus:bg-white focus:outline-none text-xs font-semibold">
+                            ${buildMengaji12MonthsReceiptGridHtml(stu)}
                         </td>
                     </tr>
                 `).join("");
@@ -1864,17 +1894,14 @@
                                 </div>
                                 <h4 class="text-sm font-bold text-[#1e293b] mt-1">${escapeHtml(stu.name)}</h4>
                             </div>
-                            <button type="button" onclick="toggleTeacherMengajiPaid('${stu.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border shrink-0 ${stu.mengajiPaid ? 'bg-[#047857] text-white border-[#047857]' : 'bg-amber-50 text-amber-800 border-amber-300'}">
-                                ${stu.mengajiPaid ? '✓ Dah Bayar' : 'Belum Bayar'}
-                            </button>
+                            <span class="px-2.5 py-1 rounded-full bg-[#ecfdf5] text-[#047857] border border-[#a7f3d0] text-[11px] font-extrabold shrink-0">
+                                ${countStudent12MonthReceipts(stu)}/12 Bln
+                            </span>
                         </div>
                         <div>${buildTeacherParentPhonesHtml(stu)}</div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-emerald-100">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-[11px] font-bold text-[#047857]">No. Resit:</span>
-                                <input type="text" value="${escapeHtml(stu.receiptNo || "")}" onchange="updateStudentReceiptNo('${stu.id}', this.value)" placeholder="${stu.mengajiPaid ? 'Masukkan No. Resit...' : 'Belum bayar'}" class="w-36 px-2.5 py-1 rounded-full bg-[#ecfdf5] border border-[#a7f3d0] text-xs font-bold text-center text-[#047857]">
-                            </div>
-                            <input type="text" value="${escapeHtml(stu.mengajiNote || "")}" onchange="updateTeacherMengajiNote('${stu.id}', this.value)" placeholder="Catatan guru mengaji..." class="w-full px-3 py-1 rounded-xl bg-[#fdf2f4] border border-[#ebd3d7] text-xs font-semibold">
+                        <div class="pt-1.5 border-t border-emerald-100 space-y-1.5">
+                            <span class="text-[11px] font-bold text-[#047857] block">Rekod No. Resit 12 Bulan (Jan – Dis):</span>
+                            ${buildMengaji12MonthsReceiptGridHtml(stu)}
                         </div>
                     </div>
                 `).join("");
@@ -1902,23 +1929,27 @@
                         <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
                             <span class="px-2 py-0.5 rounded-full bg-[#f9eaed] text-[#5c1824] text-[10px] font-bold">${escapeHtml(getBranchDisplayName(stu.branch))}</span>
                             <span class="text-[11px] font-bold ${stu.gender === 'Lelaki' ? 'text-sky-700' : 'text-pink-700'}">${escapeHtml(stu.gender)}</span>
-                            <span class="text-[11px] font-semibold text-[#64748b]">• ${escapeHtml(stu.package || "")}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-[#fbf0ee] text-[#61231f] text-[10px] font-bold">${escapeHtml(stu.package)}</span>
                         </div>
                     </td>
-                    <td class="py-3.5 px-3.5 text-center space-y-1">
-                        <span class="px-2.5 py-0.5 rounded-full bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7] text-xs font-bold inline-block">${escapeHtml(stu.age)}</span>
-                        <div class="text-xs font-semibold text-[#64748b]">${escapeHtml(stu.className || "-")}</div>
+                    <td class="py-3.5 px-3.5 text-center">
+                        <span class="px-2.5 py-0.5 rounded-full bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7] text-xs font-bold">${escapeHtml(stu.age)}</span>
+                        ${stu.className ? `<div class="text-[11px] text-[#64748b] font-semibold mt-0.5">${escapeHtml(stu.className)}</div>` : ""}
                     </td>
                     <td class="py-3.5 px-4">
                         ${buildTeacherParentPhonesHtml(stu)}
                     </td>
                     <td class="py-3.5 px-3.5 text-center">
-                        <button type="button" onclick="toggleTeacherTakeMengaji('${stu.id}')" class="px-3 py-1 rounded-full text-xs font-bold border transition ${stu.takeMengaji ? 'bg-[#ecfdf5] text-[#047857] border-[#a7f3d0]' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-[#fdf2f4]'}" title="Klik untuk tukar status Mengaji / Tidak">
-                            ${stu.takeMengaji ? '<i class="fa-solid fa-book-quran mr-1"></i>Mengaji' : 'Tidak Mengaji'}
-                        </button>
+                        ${stu.takeMengaji
+                            ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#ecfdf5] text-[#047857] border border-[#a7f3d0] text-xs font-bold"><i class="fa-solid fa-book-quran"></i> Ambil Mengaji</span>`
+                            : `<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 text-xs font-semibold">Tidak</span>`
+                        }
                     </td>
                     <td class="py-3.5 px-3.5 text-center">
-                        <input type="text" value="${escapeHtml(stu.receiptNo || "")}" onchange="updateStudentReceiptNo('${stu.id}', this.value)" placeholder="No. Resit..." class="w-32 px-3 py-1.5 rounded-full bg-[#fdf2f4] border border-[#ebd3d7] focus:border-[#882d3c] focus:bg-white focus:outline-none text-xs font-bold text-center text-[#5c1824]">
+                        ${stu.receiptNo
+                            ? `<span class="px-2.5 py-1 rounded-full bg-[#f9eaed] text-[#5c1824] border border-[#e4bec6] text-xs font-bold">${escapeHtml(stu.receiptNo)}</span>`
+                            : `<span class="text-xs text-slate-400">-</span>`
+                        }
                     </td>
                 </tr>
             `).join("");
@@ -1928,25 +1959,74 @@
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="w-6 h-6 rounded-full bg-[#882d3c] text-white text-xs font-bold flex items-center justify-center">${idx + 1}</span>
-                                <span class="px-2.5 py-0.5 rounded-full bg-[#f9eaed] text-[#5c1824] text-xs font-bold">${escapeHtml(getBranchDisplayName(stu.branch))}</span>
-                                <span class="px-2.5 py-0.5 rounded-full bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7] text-xs font-bold">${escapeHtml(stu.age)}</span>
-                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${stu.gender === 'Lelaki' ? 'bg-sky-100 text-sky-800' : 'bg-pink-100 text-pink-800'}">${escapeHtml(stu.gender)}</span>
+                                <span class="w-5 h-5 rounded-full bg-[#882d3c] text-white text-[11px] font-bold flex items-center justify-center">${idx + 1}</span>
+                                <span class="px-2 py-0.5 rounded-full bg-[#fdf2f4] text-[#882d3c] text-[11px] font-bold">${escapeHtml(stu.age)}</span>
+                                <span class="px-2 py-0.5 rounded-full bg-[#f9eaed] text-[#5c1824] text-[11px] font-bold">${escapeHtml(getBranchDisplayName(stu.branch))}</span>
                             </div>
                             <h4 class="text-sm font-bold text-[#1e293b] mt-1">${escapeHtml(stu.name)}</h4>
-                            <p class="text-xs text-[#64748b] font-semibold">${escapeHtml(stu.className || "Tiada Kelas")} • ${escapeHtml(stu.package || "")}</p>
                         </div>
-                        <button type="button" onclick="toggleTeacherTakeMengaji('${stu.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border shrink-0 ${stu.takeMengaji ? 'bg-[#ecfdf5] text-[#047857] border-[#a7f3d0]' : 'bg-slate-100 text-slate-600 border-slate-200'}">
-                            ${stu.takeMengaji ? 'Mengaji' : 'Tidak'}
-                        </button>
+                        ${stu.takeMengaji
+                            ? `<span class="px-2.5 py-1 rounded-full bg-[#ecfdf5] text-[#047857] border border-[#a7f3d0] text-[11px] font-bold shrink-0"><i class="fa-solid fa-book-quran mr-1"></i>Mengaji</span>`
+                            : ""
+                        }
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                        <span class="font-bold ${stu.gender === 'Lelaki' ? 'text-sky-700' : 'text-pink-700'}">${escapeHtml(stu.gender)}</span>
+                        <span class="text-slate-300">•</span>
+                        <span class="font-semibold text-[#64748b]">${escapeHtml(stu.package)}</span>
+                        ${stu.receiptNo ? `<span class="px-2 py-0.5 rounded-full bg-[#f9eaed] text-[#5c1824] text-[11px] font-bold">Resit: ${escapeHtml(stu.receiptNo)}</span>` : ""}
                     </div>
                     <div>${buildTeacherParentPhonesHtml(stu)}</div>
-                    <div class="pt-2 border-t border-[#f0dce0] flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-[#5c1824]">No. Resit Pelajar:</span>
-                        <input type="text" value="${escapeHtml(stu.receiptNo || "")}" onchange="updateStudentReceiptNo('${stu.id}', this.value)" placeholder="Masukkan No. Resit..." class="w-40 px-3 py-1.5 rounded-full bg-[#fdf2f4] border border-[#ebd3d7] focus:border-[#882d3c] focus:bg-white focus:outline-none text-xs font-bold text-center text-[#5c1824]">
-                    </div>
                 </div>
             `).join("");
+        }
+
+        function setTeacherQuickStage(stageVal) {
+            const sel = document.getElementById("teacherAgeFilter");
+            if (sel) {
+                sel.value = stageVal;
+            }
+            renderTeacherMengajiView();
+        }
+
+        function countStudent12MonthReceipts(stu) {
+            const map = stu.mengajiMonthlyReceipts || {};
+            return MONTHS_12.filter(m => Boolean((map[m.key] || "").trim())).length;
+        }
+
+        function buildMengaji12MonthsReceiptGridHtml(stu) {
+            const map = stu.mengajiMonthlyReceipts || {};
+            return `
+                <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-1.5">
+                    ${MONTHS_12.map(m => {
+                        const val = (map[m.key] || "").trim();
+                        const hasVal = Boolean(val);
+                        return `
+                            <div class="rounded-xl border px-1.5 py-1 ${hasVal ? 'bg-[#ecfdf5] border-[#a7f3d0]' : 'bg-[#fdf2f4]/70 border-[#ebd3d7]'}">
+                                <label class="block text-[10px] font-extrabold ${hasVal ? 'text-[#047857]' : 'text-[#882d3c]'} leading-none mb-0.5">${m.label}</label>
+                                <input type="text" value="${escapeHtml(val)}" onchange="updateMengajiMonthlyReceipt('${stu.id}', '${m.key}', this.value)" placeholder="No.Resit" class="w-full bg-white/90 border ${hasVal ? 'border-[#a7f3d0] text-[#047857]' : 'border-[#ebd3d7] text-[#1e293b]'} rounded-lg px-1.5 py-0.5 text-[11px] font-bold focus:outline-none focus:border-[#047857]">
+                            </div>
+                        `;
+                    }).join("")}
+                </div>
+            `;
+        }
+
+        function updateMengajiMonthlyReceipt(studentId, monthKey, receiptVal) {
+            const idx = appState.students.findIndex(s => s.id === studentId);
+            if (idx === -1) return;
+            if (!appState.students[idx].mengajiMonthlyReceipts) {
+                appState.students[idx].mengajiMonthlyReceipts = {};
+            }
+            const cleanVal = (receiptVal || "").trim();
+            appState.students[idx].mengajiMonthlyReceipts[monthKey] = cleanVal;
+            appState.students[idx].mengajiPaid = countStudent12MonthReceipts(appState.students[idx]) > 0;
+            appState.students[idx].updatedAt = new Date().toISOString();
+            persistStudents();
+            renderTeacherMengajiView();
+            const mObj = MONTHS_12.find(m => m.key === monthKey);
+            showToast(`No. Resit Mengaji (${mObj ? mObj.label : monthKey}) dikemas kini.`, "success");
+            syncWithGoogleSheets("push", true);
         }
 
         function buildTeacherParentPhonesHtml(stu) {
