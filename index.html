@@ -211,7 +211,7 @@
                     <div class="flex flex-wrap items-center gap-3 shrink-0">
                         <button onclick="openStudentModal()" class="px-5 py-3 rounded-full bg-white text-[#882d3c] hover:bg-[#fdf2f4] font-bold text-sm shadow-lg transition flex items-center gap-2 active:scale-95">
                             <i class="fa-solid fa-user-plus"></i>
-                            <span>Daftar Pelajar Tadika</span>
+                            <span>Daftar Pelajar Tadika & Transit</span>
                         </button>
                     </div>
                 </div>
@@ -856,7 +856,12 @@
 
                 <!-- Nama Penuh Pelajar -->
                 <div>
-                    <label class="block text-xs font-bold text-[#5c1824] mb-1">Nama Penuh Pelajar *</label>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-bold text-[#5c1824]">Nama Penuh Pelajar *</label>
+                        <button type="button" id="addSiblingRowBtn" onclick="addSiblingInputRow()" class="px-2.5 py-0.5 rounded-full bg-[#ecfdf5] hover:bg-emerald-100 text-[#047857] border border-[#a7f3d0] text-[11px] font-bold transition flex items-center gap-1">
+                            <i class="fa-solid fa-user-plus"></i> + Tambah Adik-Beradik
+                        </button>
+                    </div>
                     <input type="text" id="stuName" required placeholder="Masukkan nama penuh pelajar..." class="w-full px-4 py-2.5 rounded-2xl bg-[#fdf2f4] border border-[#ebd3d7] focus:border-[#882d3c] focus:bg-white focus:outline-none text-sm font-semibold">
                 </div>
 
@@ -914,6 +919,21 @@
                             <option value="Pelajar Baru">Pelajar Baru</option>
                             <option value="Pelajar Lama">Pelajar Lama</option>
                         </select>
+                    </div>
+                </div>
+
+                <!-- Bahagian Senarai Adik-Beradik (Dinamik) -->
+                <div id="siblingsSection" class="hidden rounded-2xl bg-[#f9eaed]/80 border border-[#e4bec6] p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-[#5c1824] flex items-center gap-1.5">
+                            <i class="fa-solid fa-children text-[#882d3c]"></i> Senarai Adik-Beradik (No. Tel Ibu/Ayah & Cawangan Dikongsi)
+                        </span>
+                        <button type="button" onclick="addSiblingInputRow()" class="px-2.5 py-1 rounded-full bg-white hover:bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7] text-[11px] font-bold transition">
+                            + Lagi
+                        </button>
+                    </div>
+                    <div id="siblingsListContainer" class="space-y-2.5">
+                        <!-- Baris input adik-beradik dijana oleh JS -->
                     </div>
                 </div>
 
@@ -2747,9 +2767,17 @@
             const branchSel = document.getElementById("stuBranch");
             branchSel.innerHTML = getBranchList().map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join("");
 
+            // Reset bahagian adik-beradik
+            const siblingsSection = document.getElementById("siblingsSection");
+            const siblingsContainer = document.getElementById("siblingsListContainer");
+            const addSiblingBtn = document.getElementById("addSiblingRowBtn");
+            siblingsContainer.innerHTML = "";
+            siblingsSection.classList.add("hidden");
+
             if (studentId) {
                 const stu = appState.students.find(s => s.id === studentId);
                 if (!stu) return;
+                if (addSiblingBtn) addSiblingBtn.classList.add("hidden");
                 document.getElementById("studentModalTitle").textContent = "Sunting Rekod Pelajar";
                 document.getElementById("editStudentId").value = stu.id;
                 branchSel.value = stu.branch;
@@ -2768,6 +2796,7 @@
                 document.getElementById("stuMengajiPaid").checked = Boolean(stu.mengajiPaid);
                 document.getElementById("stuMengajiNote").value = stu.mengajiNote || "";
             } else {
+                if (addSiblingBtn) addSiblingBtn.classList.remove("hidden");
                 document.getElementById("studentModalTitle").textContent = "Daftar Pelajar Tadika & Transit";
                 document.getElementById("editStudentId").value = "";
                 branchSel.value = (appState.activeBranch !== "ALL" && appState.activeBranch !== "MENGAJI") ? appState.activeBranch : "Villa Putra";
@@ -2799,6 +2828,69 @@
             const tag = "Belum Keluar Resit";
             if (!area.value.toLowerCase().includes(tag.toLowerCase())) {
                 area.value = area.value.trim() ? `${area.value.trim()} | ${tag}` : tag;
+            }
+        }
+
+        function addSiblingInputRow() {
+            const section = document.getElementById("siblingsSection");
+            const container = document.getElementById("siblingsListContainer");
+            section.classList.remove("hidden");
+
+            const rowIndex = container.children.length + 1;
+            const stageOptions = ALL_STAGES.map(st => `<option value="${st}" ${st === "4 Tahun" ? "selected" : ""}>${st}</option>`).join("");
+
+            const rowDiv = document.createElement("div");
+            rowDiv.className = "sibling-row rounded-2xl bg-white border border-[#ebd3d7] p-3 space-y-2 relative";
+            rowDiv.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-extrabold text-[#882d3c]">Adik-Beradik #${rowIndex}</span>
+                    <button type="button" onclick="removeSiblingInputRow(this)" class="text-rose-600 hover:text-rose-800 text-xs font-bold px-2 py-0.5 rounded-full bg-rose-50">
+                        <i class="fa-solid fa-xmark"></i> Buang
+                    </button>
+                </div>
+                <input type="text" required placeholder="Nama penuh adik-beradik..." class="sib-name w-full px-3.5 py-2 rounded-xl bg-[#fdf2f4] border border-[#ebd3d7] focus:border-[#882d3c] focus:bg-white focus:outline-none text-xs sm:text-sm font-semibold">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <select onchange="autoAdjustSiblingPackage(this)" class="sib-age w-full px-3 py-1.5 rounded-xl bg-[#fdf2f4] border border-[#ebd3d7] text-xs font-semibold">
+                        ${stageOptions}
+                    </select>
+                    <select class="sib-gender w-full px-3 py-1.5 rounded-xl bg-[#fdf2f4] border border-[#ebd3d7] text-xs font-semibold">
+                        <option value="Lelaki">Lelaki</option>
+                        <option value="Perempuan">Perempuan</option>
+                    </select>
+                    <select class="sib-package w-full px-3 py-1.5 rounded-xl bg-[#fdf2f4] border border-[#ebd3d7] text-xs font-semibold">
+                        <option value="Tadika Sahaja">Tadika Sahaja</option>
+                        <option value="Tadika & Transit">Tadika & Transit</option>
+                        <option value="Transit Sahaja">Transit Sahaja</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input type="text" placeholder="Nama Kelas / Sekolah (pilihan)" class="sib-class w-full px-3 py-1.5 rounded-xl bg-[#fdf2f4] border border-[#ebd3d7] text-xs font-semibold">
+                    <label class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#ecfdf5]/70 border border-[#a7f3d0] text-xs font-bold text-[#047857] cursor-pointer">
+                        <input type="checkbox" class="sib-mengaji w-3.5 h-3.5 accent-emerald-600 rounded">
+                        <span>Ambil Mengaji</span>
+                    </label>
+                </div>
+            `;
+            container.appendChild(rowDiv);
+        }
+
+        function removeSiblingInputRow(btn) {
+            const row = btn.closest(".sibling-row");
+            if (row) row.remove();
+            const container = document.getElementById("siblingsListContainer");
+            if (container.children.length === 0) {
+                document.getElementById("siblingsSection").classList.add("hidden");
+            }
+        }
+
+        function autoAdjustSiblingPackage(ageSelect) {
+            const row = ageSelect.closest(".sibling-row");
+            if (!row) return;
+            const pkgSel = row.querySelector(".sib-package");
+            if (TRANSIT_STAGES.includes(ageSelect.value)) {
+                pkgSel.value = "Transit Sahaja";
+            } else if (pkgSel.value === "Transit Sahaja") {
+                pkgSel.value = "Tadika Sahaja";
             }
         }
 
@@ -2838,14 +2930,60 @@
                 }
                 showToast("Rekod pelajar berjaya dikemas kini.", "success");
             } else {
+                // Kumpul rekod adik-beradik jika ditambah
+                const siblingRows = Array.from(document.querySelectorAll("#siblingsListContainer .sibling-row"));
+                const siblingRecords = siblingRows.map((row, idx) => {
+                    const sibName = (row.querySelector(".sib-name").value || "").trim();
+                    if (!sibName) return null;
+                    return {
+                        id: "STU-" + (Date.now() + idx + 1) + "-" + Math.random().toString(36).substring(2, 6).toUpperCase(),
+                        branch: branchId,
+                        branchDisplayName: getBranchDisplayName(branchId),
+                        year: year,
+                        name: sibName,
+                        age: row.querySelector(".sib-age").value,
+                        className: (row.querySelector(".sib-class").value || "").trim(),
+                        gender: row.querySelector(".sib-gender").value,
+                        package: row.querySelector(".sib-package").value,
+                        status: studentPayload.status,
+                        receiptNo: studentPayload.receiptNo,
+                        motherPhone: studentPayload.motherPhone,
+                        fatherPhone: studentPayload.fatherPhone,
+                        remark: studentPayload.remark ? `${studentPayload.remark} (Adik-beradik: ${name})` : `Adik-beradik: ${name}`,
+                        takeMengaji: row.querySelector(".sib-mengaji").checked,
+                        mengajiPaid: false,
+                        mengajiNote: "",
+                        fees: {},
+                        extraFees: [],
+                        updatedAt: new Date().toISOString()
+                    };
+                }).filter(Boolean);
+
+                const mainRemark = siblingRecords.length > 0
+                    ? (studentPayload.remark ? `${studentPayload.remark} (Adik-beradik: ${siblingRecords.map(s => s.name).join(", ")})` : `Adik-beradik: ${siblingRecords.map(s => s.name).join(", ")}`)
+                    : studentPayload.remark;
+
                 const newStudent = {
                     id: "STU-" + Date.now() + "-" + Math.random().toString(36).substring(2, 6).toUpperCase(),
                     ...studentPayload,
+                    remark: mainRemark,
                     fees: {},
                     extraFees: []
                 };
+
+                // Masukkan adik-beradik dan pelajar utama ke dalam senarai
+                if (siblingRecords.length > 0) {
+                    appState.students.unshift(...siblingRecords.reverse());
+                }
                 appState.students.unshift(newStudent);
-                showToast(`Pelajar "${name}" berjaya didaftarkan.`, "success");
+
+                const totalAdded = 1 + siblingRecords.length;
+                showToast(
+                    totalAdded > 1
+                        ? `Berjaya mendaftarkan ${totalAdded} orang adik-beradik (${name} & ${siblingRecords.length} lagi).`
+                        : `Pelajar "${name}" berjaya didaftarkan.`,
+                    "success"
+                );
             }
 
             persistStudents();
