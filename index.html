@@ -939,7 +939,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-[#5c1824] mb-1">Jumlah Bayaran (RM)</label>
-                        <input type="number" step="0.01" min="0" id="feeAmount" placeholder="0.00" class="w-full px-3.5 py-2 rounded-xl bg-[#fdf2f4] border border-[#ebd3d7] focus:border-[#882d3c] focus:bg-white focus:outline-none text-xs sm:text-sm font-bold text-[#5c1824]">
+                        <input type="number" step="0.01" min="0" id="feeAmount" oninput="autoCheckPaidOnAmount()" placeholder="0.00" class="w-full px-3.5 py-2 rounded-xl bg-[#fdf2f4] border border-[#ebd3d7] focus:border-[#882d3c] focus:bg-white focus:outline-none text-xs sm:text-sm font-bold text-[#5c1824]">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-[#5c1824] mb-1">Tarikh Bayaran</label>
@@ -1262,8 +1262,10 @@
             setItem(key, value) {
                 try {
                     window.localStorage.setItem(key, value);
+                    return true;
                 } catch (e) {
                     memoryFallbackStore[key] = String(value);
+                    return false;
                 }
             },
             removeItem(key) {
@@ -1344,27 +1346,67 @@
         }
 
         function persistStudents() {
-            safeStorage.setItem(STORAGE_KEYS.STUDENTS, JSON.stringify(appState.students));
+            const serialized = JSON.stringify(appState.students);
+            const savedOk = safeStorage.setItem(STORAGE_KEYS.STUDENTS, serialized);
+            if (!savedOk) {
+                // Jika kuota localStorage penuh akibat gambar Base64, bersihkan pratonton bagi rekod yang sudah ada pautan Drive atau mampatkan
+                const trimmedStudents = appState.students.map(stu => {
+                    const cleanFees = {};
+                    if (stu.fees) {
+                        Object.keys(stu.fees).forEach(k => {
+                            const f = { ...stu.fees[k] };
+                            if (f.receiptUrl) {
+                                f.receiptPreview = "";
+                            }
+                            cleanFees[k] = f;
+                        });
+                    }
+                    const cleanExtra = (stu.extraFees || []).map(ex => {
+                        const copy = { ...ex };
+                        if (copy.receiptUrl) copy.receiptPreview = "";
+                        return copy;
+                    });
+                    return { ...stu, fees: cleanFees, extraFees: cleanExtra };
+                });
+
+                const retryOk = safeStorage.setItem(STORAGE_KEYS.STUDENTS, JSON.stringify(trimmedStudents));
+                if (!retryOk) {
+                    // Buang semua Base64 berat supaya data teks pelajar & status yuran tidak pernah hilang semasa refresh
+                    const textOnlyStudents = trimmedStudents.map(stu => {
+                        const cleanFees = {};
+                        if (stu.fees) {
+                            Object.keys(stu.fees).forEach(k => {
+                                cleanFees[k] = { ...stu.fees[k], receiptPreview: "" };
+                            });
+                        }
+                        const cleanExtra = (stu.extraFees || []).map(ex => ({ ...ex, receiptPreview: "" }));
+                        return { ...stu, fees: cleanFees, extraFees: cleanExtra };
+                    });
+                    safeStorage.setItem(STORAGE_KEYS.STUDENTS, JSON.stringify(textOnlyStudents));
+                    showToast("Storan pelayar hampir penuh. Gambar resit tempatan diringkaskan supaya rekod yuran kekal selamat.", "warning");
+                }
+            }
         }
 
         /* ============================================================================
-3. NOTIFIKASI TOAST & MODAL PENGESAHAN TERSUAI
+3. NOTIFIKASI TOAST, MODAL PENGESAHAN & NAVIGASI
            ============================================================================ */
         function showToast(message, type = "info") {
             const container = document.getElementById("toastContainer");
+            if (!container) return;
             const toast = document.createElement("div");
 
             const styles = {
                 success: "bg-emerald-50 border-emerald-200 text-emerald-800",
-                warning: "bg-amber-50 border-amber-200 text-amber-900",
-                error: "bg-rose-50 border-rose-200 text-rose-800",
+                warning: "bg-amber-50 border-amber-300 text-amber-900",
+                error: "bg-rose-50 border-rose-300 text-rose-800",
                 info: "bg-white border-slate-200 text-slate-900"
             };
             const icons = {
                 success: "fa-circle-check text-emerald-600",
                 warning: "fa-triangle-exclamation text-amber-600",
                 error: "fa-circle-exclamation text-rose-600",
-                info: "fa-sparkles text-[#882d3c]"
+                info: "fa-circle-info text-[#882d3c]"
             };
 
             toast.className = `pointer-events-auto flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border shadow-burgundy-lg text-xs font-bold transition-all duration-300 ${styles[type] || styles.info}`;
@@ -1376,9 +1418,9 @@
             container.appendChild(toast);
             setTimeout(() => {
                 toast.style.opacity = "0";
-                toast.style.transform = "translateY(8px)";
-                setTimeout(() => toast.remove(), 300);
-            }, 3400);
+                toast.style.transform = "translateY(6px)";
+                setTimeout(() => toast.remove(), 280);
+            }, 3200);
         }
 
         function openCustomConfirm(title, message, onConfirm) {
@@ -1400,9 +1442,6 @@
             closeCustomConfirm();
         });
 
-        /* ============================================================================
-4. RENDER NAVIGASI CAWANGAN & SESI AKADEMIK
-           ============================================================================ */
         function renderNavigationTabs() {
             const branchContainer = document.getElementById("branchTabsContainer");
             const yearDropdown = document.getElementById("yearSelectDropdown");
@@ -1437,27 +1476,24 @@
             const yearStudents = appState.students.filter(s => s.year === appState.activeYear);
             const allCount = yearStudents.length;
             const mengajiCount = yearStudents.filter(s => Boolean(s.takeMengaji)).length;
-            const isGuruOrMengajiActive = appState.activeBranch === "MENGAJI" || appState.activeBranch === "KELAS_MENGAJI";
-            const guruDropdownVal = appState.activeBranch === "KELAS_MENGAJI" ? "KELAS_MENGAJI" : "MENGAJI";
 
-            // Dropdown Gabungan Bahagian Guru & Mengaji
+            const isTeacherOrMengaji = appState.activeBranch === "MENGAJI" || appState.activeBranch === "KELAS_MENGAJI";
             let branchHtml = `
-                <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition shrink-0 ${isGuruOrMengajiActive ? 'bg-burgundy-gradient text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-800'}">
-                    <i class="fa-solid ${guruDropdownVal === 'KELAS_MENGAJI' ? 'fa-book-quran' : 'fa-chalkboard-user'}"></i>
-                    <select aria-label="Pilih Bahagian Guru atau Mengaji" onchange="selectBranch(this.value)" class="bg-transparent font-bold focus:outline-none cursor-pointer pr-1 ${isGuruOrMengajiActive ? 'text-white' : 'text-slate-900'}">
-                        <option value="MENGAJI" class="text-slate-900" ${guruDropdownVal === 'MENGAJI' ? 'selected' : ''}>Bahagian Guru (${allCount})</option>
-                        <option value="KELAS_MENGAJI" class="text-slate-900" ${guruDropdownVal === 'KELAS_MENGAJI' ? 'selected' : ''}>Mengaji (${mengajiCount})</option>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold shrink-0 ${isTeacherOrMengaji ? 'bg-burgundy-gradient text-white' : 'bg-slate-100 text-slate-800 border border-slate-200'}">
+                    <i class="fa-solid ${appState.activeBranch === 'KELAS_MENGAJI' ? 'fa-book-quran' : 'fa-chalkboard-user'}"></i>
+                    <select aria-label="Pilih Paparan Guru atau Mengaji" onchange="selectBranch(this.value)" class="bg-transparent font-bold focus:outline-none cursor-pointer pr-1 ${isTeacherOrMengaji ? 'text-white' : 'text-slate-900'}">
+                        <option value="MENGAJI" class="text-slate-900" ${appState.activeBranch === 'MENGAJI' ? 'selected' : ''}>Bahagian Guru (${allCount})</option>
+                        <option value="KELAS_MENGAJI" class="text-slate-900" ${appState.activeBranch === 'KELAS_MENGAJI' ? 'selected' : ''}>Mengaji (${mengajiCount})</option>
                     </select>
                 </div>
             `;
 
-            // Tab Admin (Dashboard Keseluruhan & 4 Cawangan)
             if (appState.isAdminUnlocked) {
                 branchHtml += `
                     <button onclick="selectBranch('ALL')" class="px-3 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5 shrink-0 ${appState.activeBranch === 'ALL' ? 'bg-burgundy-gradient text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-800'}">
                         <i class="fa-solid fa-chart-pie"></i>
                         <span>Semua Cawangan</span>
-                        <span class="px-1.5 py-0.2 rounded-full text-[10px] ${appState.activeBranch === 'ALL' ? 'bg-white/20 text-white' : 'bg-white text-slate-700'}">${allCount}</span>
+                        <span class="px-1.5 py-0.2 rounded-full text-[10px] ${appState.activeBranch === 'ALL' ? 'bg-white/20 text-white' : 'bg-white text-slate-800'}">${allCount}</span>
                     </button>
                 `;
 
@@ -1467,12 +1503,11 @@
                     branchHtml += `
                         <button onclick="selectBranch('${b.id}')" class="px-3 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5 shrink-0 ${isActive ? 'bg-burgundy-gradient text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-800'}">
                             <span>${escapeHtml(b.name)}</span>
-                            <span class="px-1.5 py-0.2 rounded-full text-[10px] ${isActive ? 'bg-white/20 text-white' : 'bg-white text-slate-700'}">${count}</span>
+                            <span class="px-1.5 py-0.2 rounded-full text-[10px] ${isActive ? 'bg-white/20 text-white' : 'bg-white text-slate-800'}">${count}</span>
                         </button>
                     `;
                 });
             }
-
             branchContainer.innerHTML = branchHtml;
 
             if (yearDropdown) {
@@ -3106,6 +3141,17 @@
             document.getElementById("feeCustomLabel").value = label;
         }
 
+        function autoCheckPaidOnAmount() {
+            const val = parseFloat(document.getElementById("feeAmount").value);
+            if (!isNaN(val) && val > 0) {
+                const paidCheckbox = document.getElementById("feeIsPaid");
+                if (!paidCheckbox.checked) {
+                    paidCheckbox.checked = true;
+                    toggleFeePaidUI();
+                }
+            }
+        }
+
         function toggleFeePaidUI() {
             const isPaid = document.getElementById("feeIsPaid").checked;
             const lbl = document.getElementById("feePaidSwitchLabel");
@@ -3138,7 +3184,7 @@
                 const img = new Image();
                 img.onload = function () {
                     const canvas = document.createElement("canvas");
-                    const maxDim = 1100;
+                    const maxDim = 850;
                     let w = img.width;
                     let h = img.height;
                     if (w > maxDim || h > maxDim) {
@@ -3155,7 +3201,7 @@
                     const ctx = canvas.getContext("2d");
                     ctx.drawImage(img, 0, 0, w, h);
 
-                    const compressedBase64 = canvas.toDataURL("image/jpeg", 0.78);
+                    const compressedBase64 = canvas.toDataURL("image/jpeg", 0.65);
                     appState.currentFeeReceiptBase64 = compressedBase64;
                     appState.currentFeeDriveUrl = "";
                     document.getElementById("feeIsPaid").checked = true;
@@ -3275,9 +3321,12 @@
                 }
             }
 
+            const feeAmountVal = parseFloat(document.getElementById("feeAmount").value) || 0;
+            const autoPaid = document.getElementById("feeIsPaid").checked || feeAmountVal > 0 || Boolean(appState.currentFeeReceiptBase64 || appState.currentFeeDriveUrl);
+
             const feeRecord = {
-                paid: document.getElementById("feeIsPaid").checked,
-                amount: parseFloat(document.getElementById("feeAmount").value) || 0,
+                paid: autoPaid,
+                amount: feeAmountVal,
                 date: document.getElementById("feeDate").value,
                 remark: document.getElementById("feeRemark").value.trim(),
                 pendingReceipt: document.getElementById("feePendingReceiptCheck").checked,
@@ -3494,19 +3543,62 @@
                     const res = await fetch(`${appState.gasUrl}?action=getAllData`);
                     const data = await res.json();
                     if (data && data.status === "success" && Array.isArray(data.students)) {
-                        appState.students = data.students;
-                        persistStudents();
-                        renderAll();
-                        if (!silent) showToast(`Berjaya muat turun ${data.students.length} rekod dari Google Sheets.`, "success");
+                        // Jangan timpa data tempatan jika pelayan memulangkan senarai kosong tetapi tempatan mempunyai rekod
+                        if (data.students.length === 0 && appState.students.length > 0) {
+                            await syncWithGoogleSheets("push", true);
+                        } else if (data.students.length > 0) {
+                            // Gabungkan rekod tempatan & pelayan berdasarkan masa kemas kini (updatedAt) terkini
+                            const mergedMap = new Map();
+                            appState.students.forEach(localStu => {
+                                if (localStu && localStu.id) mergedMap.set(localStu.id, localStu);
+                            });
+                            data.students.forEach(remoteStu => {
+                                if (!remoteStu || !remoteStu.id) return;
+                                const existing = mergedMap.get(remoteStu.id);
+                                if (!existing) {
+                                    mergedMap.set(remoteStu.id, remoteStu);
+                                } else {
+                                    const localTime = Date.parse(existing.updatedAt || 0) || 0;
+                                    const remoteTime = Date.parse(remoteStu.updatedAt || 0) || 0;
+                                    if (remoteTime >= localTime) {
+                                        // Kekalkan pratonton resit tempatan jika pelayan hanya ada URL Drive
+                                        if (existing.fees && remoteStu.fees) {
+                                            Object.keys(existing.fees).forEach(k => {
+                                                if (existing.fees[k]?.receiptPreview && remoteStu.fees[k] && !remoteStu.fees[k].receiptPreview) {
+                                                    remoteStu.fees[k].receiptPreview = existing.fees[k].receiptPreview;
+                                                }
+                                            });
+                                        }
+                                        mergedMap.set(remoteStu.id, remoteStu);
+                                    }
+                                }
+                            });
+                            appState.students = Array.from(mergedMap.values());
+                            persistStudents();
+                            renderAll();
+                        }
+                        if (!silent) showToast(`Berjaya segerak ${appState.students.length} rekod dengan Google Sheets.`, "success");
                     }
                 } else {
+                    // Hantar versi ringan tanpa Base64 gambar besar ke Google Sheets supaya penghantaran POST sentiasa berjaya
+                    const lightweightStudents = appState.students.map(stu => {
+                        const cleanFees = {};
+                        if (stu.fees) {
+                            Object.keys(stu.fees).forEach(k => {
+                                cleanFees[k] = { ...stu.fees[k], receiptPreview: "" };
+                            });
+                        }
+                        const cleanExtra = (stu.extraFees || []).map(ex => ({ ...ex, receiptPreview: "" }));
+                        return { ...stu, fees: cleanFees, extraFees: cleanExtra };
+                    });
+
                     const res = await fetch(appState.gasUrl, {
                         method: "POST",
                         headers: { "Content-Type": "text/plain;charset=utf-8" },
                         body: JSON.stringify({
                             action: "syncAll",
                             kmBranchName: appState.kmBranchName,
-                            students: appState.students
+                            students: lightweightStudents
                         })
                     });
                     const data = await res.json();
