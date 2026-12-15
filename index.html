@@ -468,51 +468,13 @@
                     </div>
                 </div>
 
-                <!-- Kad Bilangan Pelajar Ikut Tahap Tadika (3-6 Thn) & Transit -->
-                <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                    <div class="rounded-3xl bg-[#fbeef0] border border-[#ecc6cd] p-4 shadow-burgundy flex flex-col justify-between">
-                        <span class="px-2.5 py-0.5 rounded-full bg-[#f5dce1] text-[#661e2b] text-xs font-bold self-start">3 Tahun</span>
-                        <div class="my-2">
-                            <h4 id="teacherAge3Count" class="text-2xl font-bold text-[#661e2b]">0</h4>
-                            <p id="teacherAge3Gender" class="text-[11px] font-bold text-[#64748b] mt-1">0 L • 0 P</p>
-                        </div>
-                    </div>
-
-                    <div class="rounded-3xl bg-[#f6e6ea] border border-[#dfb7c1] p-4 shadow-burgundy flex flex-col justify-between">
-                        <span class="px-2.5 py-0.5 rounded-full bg-[#ecd0d7] text-[#521422] text-xs font-bold self-start">4 Tahun</span>
-                        <div class="my-2">
-                            <h4 id="teacherAge4Count" class="text-2xl font-bold text-[#521422]">0</h4>
-                            <p id="teacherAge4Gender" class="text-[11px] font-bold text-[#64748b] mt-1">0 L • 0 P</p>
-                        </div>
-                    </div>
-
-                    <div class="rounded-3xl bg-[#f7e8ef] border border-[#e2bdd0] p-4 shadow-burgundy flex flex-col justify-between">
-                        <span class="px-2.5 py-0.5 rounded-full bg-[#eed2e0] text-[#571835] text-xs font-bold self-start">5 Tahun</span>
-                        <div class="my-2">
-                            <h4 id="teacherAge5Count" class="text-2xl font-bold text-[#571835]">0</h4>
-                            <p id="teacherAge5Gender" class="text-[11px] font-bold text-[#64748b] mt-1">0 L • 0 P</p>
-                        </div>
-                    </div>
-
-                    <div class="rounded-3xl bg-[#fbf0ee] border border-[#ebd0cb] p-4 shadow-burgundy flex flex-col justify-between">
-                        <span class="px-2.5 py-0.5 rounded-full bg-[#f4dfdb] text-[#61231f] text-xs font-bold self-start">6 Tahun</span>
-                        <div class="my-2">
-                            <h4 id="teacherAge6Count" class="text-2xl font-bold text-[#61231f]">0</h4>
-                            <p id="teacherAge6Gender" class="text-[11px] font-bold text-[#64748b] mt-1">0 L • 0 P</p>
-                        </div>
-                    </div>
-
-                    <div class="col-span-2 sm:col-span-1 rounded-3xl bg-[#ecfdf5] border border-[#a7f3d0] p-4 shadow-burgundy flex flex-col justify-between">
-                        <span class="px-2.5 py-0.5 rounded-full bg-white text-[#047857] border border-[#a7f3d0] text-xs font-bold self-start">Transit Sekolah/Pra</span>
-                        <div class="my-2">
-                            <h4 id="teacherTransitCount" class="text-2xl font-bold text-[#047857]">0</h4>
-                            <p id="teacherTransitGender" class="text-[11px] font-bold text-[#047857]/80 mt-1">0 L • 0 P</p>
-                        </div>
-                    </div>
+                <!-- Kad Bilangan Pelajar Dipecahkan Ikut Setiap Tahap (3-6 Thn, Pra, KEMAS, PPKI, Thn 1-6, Sek Men) -->
+                <div id="teacherStageBreakdownCards" class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2.5">
+                    <!-- Dijana secara dinamik oleh JS -->
                 </div>
             </div>
 
-            <!-- Graf Bar Guru: Lelaki & Perempuan Mengikut Semua Cawangan (Termasuk KM) & Kategori Tahap -->
+            <!-- Graf Bar Guru: Lelaki & Perempuan Mengikut Semua Cawangan & Bilangan Pelajar Mengikut Setiap Tahap -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
                 <!-- Graf 1: Lelaki & Perempuan Mengikut Semua Cawangan (Villa Putra, U19, BRP, KM) -->
                 <div class="lg:col-span-5 rounded-3xl bg-white border border-[#ebd3d7] p-5 shadow-burgundy flex flex-col">
@@ -529,19 +491,20 @@
                     <div id="teacherChartBranchGender" class="flex-1 flex items-center justify-center min-h-[215px]"></div>
                 </div>
 
-                <!-- Graf 2: Pecahan Kategori Tadika Sahaja, Tadika & Transit, Pra, KEMAS, PPKI, Thn 1-6 & Sek Men -->
+                <!-- Graf 2: Pecahan Bilangan Pelajar Mengikut Tahap (3-6 Thn, Pra, KEMAS, PPKI, Thn 1-6, Sek Men) -->
                 <div class="lg:col-span-7 rounded-3xl bg-white border border-[#ebd3d7] p-5 shadow-burgundy flex flex-col">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                         <div>
-                            <h3 class="text-base font-bold text-[#5c1824]">Pecahan Lelaki & Perempuan Mengikut Kategori</h3>
-                            <p class="text-xs text-[#64748b]">Tadika Sahaja (5&6 Thn), Tadika & Transit (5&6 Thn), Pra, KEMAS, PPKI, Thn 1–6 & Sek Men</p>
+                            <h3 class="text-base font-bold text-[#5c1824]">Bilangan Pelajar Mengikut Tahap / Darjah</h3>
+                            <p class="text-xs text-[#64748b]">3–6 Tahun, Pra, KEMAS, PPKI, Tahun 1, Tahun 2, Tahun 3, Tahun 4, Tahun 5, Tahun 6 & Sek Men</p>
                         </div>
                         <div class="flex items-center gap-2 text-[11px] font-bold shrink-0">
                             <span class="flex items-center gap-1 text-sky-700"><span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>Lelaki</span>
                             <span class="flex items-center gap-1 text-pink-700"><span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span>Perempuan</span>
+                            <span class="flex items-center gap-1 text-[#5c1824]"><span class="w-2.5 h-2.5 rounded-full bg-[#882d3c]"></span>Jumlah</span>
                         </div>
                     </div>
-                    <div id="teacherChartCategoryGender" class="flex-1 flex items-center justify-center min-h-[215px] overflow-x-auto"></div>
+                    <div id="teacherChartCategoryGender" class="flex-1 flex items-center justify-center min-h-[225px] overflow-x-auto"></div>
                 </div>
             </div>
 
@@ -943,7 +906,7 @@
                     </div>
                 </div>
 
-                <!-- No. Tel Ibu & No. Tel Ayah -->
+                <!-- No. Resit, No. Tel Ibu & No. Tel Ayah -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                     <div>
                         <label class="block text-xs font-bold text-[#5c1824] mb-1">No. Resit Pelajar</label>
@@ -1351,7 +1314,6 @@
             "Sek Men"
         ];
         const ALL_STAGES = [...TADIKA_AGE_GROUPS, ...TRANSIT_STAGES];
-        const AGE_GROUPS = ALL_STAGES;
         const FEE_SLOTS = [
             { key: "daftar", label: "Daftar" },
             { key: "jan", label: "Jan" },
@@ -1414,7 +1376,8 @@
             activeAgeFilter: "ALL",
             currentFeeReceiptBase64: "",
             currentFeeDriveUrl: "",
-            confirmCallback: null
+            confirmCallback: null,
+            pendingTargetBranch: "ALL"
         };
 
         function getBranchList() {
@@ -1465,7 +1428,6 @@
                     appState.students = [];
                 }
             } else {
-                // Lalai: 0 rekod
                 appState.students = [];
             }
         }
@@ -1534,7 +1496,6 @@
             const branchContainer = document.getElementById("branchTabsContainer");
             const yearDropdown = document.getElementById("yearSelectDropdown");
 
-            // Kemas kini penunjuk mod Admin / Guru
             const roleBtn = document.getElementById("roleSwitchBtn");
             const roleIcon = document.getElementById("roleSwitchIcon");
             const roleLbl = document.getElementById("roleSwitchLabel");
@@ -1562,7 +1523,6 @@
                 pushCloudBtn.classList.remove("flex");
             }
 
-            // Kira jumlah pelajar untuk tahun semasa bagi setiap tab cawangan
             const yearStudents = appState.students.filter(s => s.year === appState.activeYear);
             const allCount = yearStudents.length;
 
@@ -1598,7 +1558,6 @@
             }
             branchContainer.innerHTML = branchHtml;
 
-            // Render Dropdown Sesi Akademik (2027 - 2030) dengan jumlah dinamik
             if (yearDropdown) {
                 yearDropdown.innerHTML = YEARS.map(yr => {
                     let count = 0;
@@ -1630,7 +1589,6 @@
         }
 
         function renderAll() {
-            // Pastikan paparan Admin dikunci jika belum log masuk
             if (appState.activeBranch !== "MENGAJI" && !appState.isAdminUnlocked) {
                 appState.activeBranch = "MENGAJI";
             }
@@ -1724,7 +1682,6 @@
                     return `<option value="${b.id}" class="text-slate-900">${escapeHtml(b.name)} (${cnt})</option>`;
                 }).join("");
 
-            // Segerakkan kedua-dua dropdown cawangan (Sepanduk Atas & Bar Penapis)
             const headerBranchEl = document.getElementById("teacherBranchHeaderDropdown");
             const branchFilterEl = document.getElementById("mengajiBranchFilter");
             const activeTeacherBranch = appState.teacherBranchFilter || "ALL";
@@ -1750,7 +1707,6 @@
                 return true;
             });
 
-            // Kira statistik Dashboard Guru (Jumlah, Lelaki/Perempuan & Ikut Tahap Umur)
             const totalStudents = yearStudents.length;
             const totalMale = yearStudents.filter(s => s.gender === "Lelaki").length;
             const totalFemale = yearStudents.filter(s => s.gender === "Perempuan").length;
@@ -1759,50 +1715,56 @@
             document.getElementById("teacherMaleCount").textContent = totalMale;
             document.getElementById("teacherFemaleCount").textContent = totalFemale;
 
-            const ageMap = [
-                { age: "3 Tahun", countEl: "teacherAge3Count", genderEl: "teacherAge3Gender" },
-                { age: "4 Tahun", countEl: "teacherAge4Count", genderEl: "teacherAge4Gender" },
-                { age: "5 Tahun", countEl: "teacherAge5Count", genderEl: "teacherAge5Gender" },
-                { age: "6 Tahun", countEl: "teacherAge6Count", genderEl: "teacherAge6Gender" }
-            ];
+            const stageCardsBox = document.getElementById("teacherStageBreakdownCards");
+            if (stageCardsBox) {
+                const cardThemes = [
+                    { bg: "bg-[#fbeef0]", border: "border-[#ecc6cd]", badge: "bg-[#f5dce1] text-[#661e2b]", num: "text-[#661e2b]" },
+                    { bg: "bg-[#f6e6ea]", border: "border-[#dfb7c1]", badge: "bg-[#ecd0d7] text-[#521422]", num: "text-[#521422]" },
+                    { bg: "bg-[#f7e8ef]", border: "border-[#e2bdd0]", badge: "bg-[#eed2e0] text-[#571835]", num: "text-[#571835]" },
+                    { bg: "bg-[#fbf0ee]", border: "border-[#ebd0cb]", badge: "bg-[#f4dfdb] text-[#61231f]", num: "text-[#61231f]" },
+                    { bg: "bg-[#ecfdf5]", border: "border-[#a7f3d0]", badge: "bg-white text-[#047857] border border-[#a7f3d0]", num: "text-[#047857]" }
+                ];
 
-            ageMap.forEach(item => {
-                const sub = yearStudents.filter(s => s.age === item.age);
-                const m = sub.filter(s => s.gender === "Lelaki").length;
-                const f = sub.filter(s => s.gender === "Perempuan").length;
-                document.getElementById(item.countEl).textContent = sub.length;
-                document.getElementById(item.genderEl).textContent = `${m} L • ${f} P`;
-            });
+                stageCardsBox.innerHTML = ALL_STAGES.map((stageName, i) => {
+                    const sub = yearStudents.filter(s => s.age === stageName);
+                    const m = sub.filter(s => s.gender === "Lelaki").length;
+                    const f = sub.filter(s => s.gender === "Perempuan").length;
+                    const theme = cardThemes[i < 4 ? i : 4];
+                    const shortTitle = stageName
+                        .replace(" Tahun", " Thn")
+                        .replace("Pra Sekolah", "Pra")
+                        .replace("Tahun ", "Thn ");
 
-            // Kira statistik Pelajar Transit (Pra, KEMAS, PPKI, Tahun 1-6, Sek Men)
-            const transitSub = yearStudents.filter(s => TRANSIT_STAGES.includes(s.age) || s.package === "Transit Sahaja");
-            const tMale = transitSub.filter(s => s.gender === "Lelaki").length;
-            const tFemale = transitSub.filter(s => s.gender === "Perempuan").length;
-            document.getElementById("teacherTransitCount").textContent = transitSub.length;
-            document.getElementById("teacherTransitGender").textContent = `${tMale} L • ${tFemale} P`;
+                    return `
+                        <div onclick="setTeacherQuickStage('${stageName}')" class="cursor-pointer rounded-2xl ${theme.bg} border ${theme.border} p-3 shadow-burgundy flex flex-col justify-between hover:scale-[1.02] transition" title="Klik untuk tapis ${escapeHtml(stageName)}">
+                            <span class="px-2 py-0.5 rounded-full ${theme.badge} text-[11px] font-bold self-start">${escapeHtml(shortTitle)}</span>
+                            <div class="mt-2">
+                                <h4 class="text-xl font-extrabold ${theme.num}">${sub.length}</h4>
+                                <p class="text-[10px] font-bold text-[#64748b] mt-0.5">${m} L • ${f} P</p>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+            }
 
-            // Render Graf Guru (Semua Cawangan termasuk KM & Pecahan Kategori L/P)
             renderTeacherCharts(yr, branchVal);
 
-            // Render Pil Pantas Ikut Umur / Pilihan pada Bahagian Guru
             const ageFilterSelect = document.getElementById("teacherAgeFilter");
             const activeStageVal = ageFilterSelect ? ageFilterSelect.value : "ALL";
             const quickPillsBox = document.getElementById("teacherQuickStagePills");
             if (quickPillsBox) {
                 const quickPills = [
                     { val: "ALL", label: "Semua", count: yearStudents.length },
-                    { val: "3 Tahun", label: "3 Thn", count: yearStudents.filter(s => s.age === "3 Tahun").length },
-                    { val: "4 Tahun", label: "4 Thn", count: yearStudents.filter(s => s.age === "4 Tahun").length },
-                    { val: "5 Tahun", label: "5 Thn", count: yearStudents.filter(s => s.age === "5 Tahun").length },
-                    { val: "6 Tahun", label: "6 Thn", count: yearStudents.filter(s => s.age === "6 Tahun").length },
-                    { val: "TRANSIT_ALL", label: "Transit Sekolah/Pra", count: transitSub.length },
-                    { val: "TADIKA_SAHAJA_5_6", label: "Tadika Sahaja (5&6)", count: yearStudents.filter(s => (s.age === "5 Tahun" || s.age === "6 Tahun") && s.package === "Tadika Sahaja").length },
-                    { val: "TADIKA_TRANSIT_5_6", label: "Tadika & Transit (5&6)", count: yearStudents.filter(s => (s.age === "5 Tahun" || s.age === "6 Tahun") && s.package === "Tadika & Transit").length }
+                    ...ALL_STAGES.map(st => ({
+                        val: st,
+                        label: st.replace(" Tahun", " Thn").replace("Pra Sekolah", "Pra").replace("Tahun ", "Thn "),
+                        count: yearStudents.filter(s => s.age === st).length
+                    }))
                 ];
                 quickPillsBox.innerHTML = quickPills.map(p => {
                     const isAct = activeStageVal === p.val;
                     return `
-                        <button type="button" onclick="setTeacherQuickStage('${p.val}')" class="px-3 py-1 rounded-full text-xs font-bold transition inline-flex items-center gap-1.5 ${isAct ? 'bg-burgundy-gradient text-white shadow-burgundy' : 'bg-[#fdf2f4] hover:bg-[#fae4e8] text-[#5c1824] border border-[#ebd3d7]'}">
+                        <button type="button" onclick="setTeacherQuickStage('${p.val}')" class="px-2.5 py-1 rounded-full text-xs font-bold transition inline-flex items-center gap-1.5 ${isAct ? 'bg-burgundy-gradient text-white shadow-burgundy' : 'bg-[#fdf2f4] hover:bg-[#fae4e8] text-[#5c1824] border border-[#ebd3d7]'}">
                             <span>${p.label}</span>
                             <span class="px-1.5 py-0.2 rounded-full text-[10px] ${isAct ? 'bg-white/20 text-white' : 'bg-white text-[#882d3c]'}">${p.count}</span>
                         </button>
@@ -1815,9 +1777,7 @@
             const genderVal = document.getElementById("teacherGenderFilter").value;
 
             const filtered = yearStudents.filter(stu => {
-                if (ageVal === "TRANSIT_ALL") {
-                    if (!TRANSIT_STAGES.includes(stu.age) && stu.package !== "Transit Sahaja") return false;
-                } else if (ageVal === "TADIKA_SAHAJA_5_6") {
+                if (ageVal === "TADIKA_SAHAJA_5_6") {
                     if (!((stu.age === "5 Tahun" || stu.age === "6 Tahun") && stu.package === "Tadika Sahaja")) return false;
                 } else if (ageVal === "TADIKA_TRANSIT_5_6") {
                     if (!((stu.age === "5 Tahun" || stu.age === "6 Tahun") && stu.package === "Tadika & Transit")) return false;
@@ -1845,7 +1805,7 @@
                 return true;
             });
 
-            // 1. Render Senarai Auto Pelajar Mengaji (HANYA nama yang dipilih ngaji sahaja + Rekod No. Resit 12 Bulan)
+            // 1. Senarai Auto Pelajar Mengaji
             const mengajiStudents = filtered.filter(s => Boolean(s.takeMengaji));
             document.getElementById("mengajiAutoCountBadge").textContent = `${mengajiStudents.length} Pelajar Mengaji`;
             const autoDesktopBody = document.getElementById("mengajiAutoDesktopBody");
@@ -1907,7 +1867,7 @@
                 `).join("");
             }
 
-            // 2. Render Senarai Penuh Pelajar (Kemaskini Admin)
+            // 2. Senarai Penuh Pelajar
             document.getElementById("teacherFullListCountBadge").textContent = `${filtered.length} Pelajar`;
             const tbody = document.getElementById("mengajiDesktopTableBody");
             const mobileContainer = document.getElementById("mengajiMobileCardsContainer");
@@ -2043,54 +2003,10 @@
             return `<div class="flex flex-wrap gap-1.5">${items.join("")}</div>`;
         }
 
-        function toggleTeacherTakeMengaji(studentId) {
-            const idx = appState.students.findIndex(s => s.id === studentId);
-            if (idx === -1) return;
-            appState.students[idx].takeMengaji = !Boolean(appState.students[idx].takeMengaji);
-            appState.students[idx].updatedAt = new Date().toISOString();
-            persistStudents();
-            renderTeacherMengajiView();
-            showToast(appState.students[idx].takeMengaji ? "Pelajar dimasukkan ke senarai Mengaji." : "Pelajar dikeluarkan dari senarai Mengaji.", "info");
-            syncWithGoogleSheets("push", true);
-        }
-
-        function toggleTeacherMengajiPaid(studentId) {
-            const idx = appState.students.findIndex(s => s.id === studentId);
-            if (idx === -1) return;
-            appState.students[idx].mengajiPaid = !Boolean(appState.students[idx].mengajiPaid);
-            appState.students[idx].updatedAt = new Date().toISOString();
-            persistStudents();
-            renderTeacherMengajiView();
-            showToast(appState.students[idx].mengajiPaid ? "Status bayaran ngaji ditanda Dah Bayar." : "Status bayaran ngaji ditanda Belum Bayar.", "success");
-            syncWithGoogleSheets("push", true);
-        }
-
-        function updateTeacherMengajiNote(studentId, noteValue) {
-            const idx = appState.students.findIndex(s => s.id === studentId);
-            if (idx === -1) return;
-            appState.students[idx].mengajiNote = (noteValue || "").trim();
-            appState.students[idx].updatedAt = new Date().toISOString();
-            persistStudents();
-            showToast("Catatan guru mengaji disimpan.", "success");
-            syncWithGoogleSheets("push", true);
-        }
-
-        function updateStudentReceiptNo(studentId, receiptValue) {
-            const idx = appState.students.findIndex(s => s.id === studentId);
-            if (idx === -1) return;
-            appState.students[idx].receiptNo = (receiptValue || "").trim();
-            appState.students[idx].updatedAt = new Date().toISOString();
-            persistStudents();
-            renderTeacherMengajiView();
-            showToast("No. Resit pelajar berjaya dikemas kini.", "success");
-            syncWithGoogleSheets("push", true);
-        }
-
         function renderTeacherCharts(yr, branchFilter) {
             const branches = getBranchList();
             const yearStudents = appState.students.filter(s => s.year === yr);
 
-            // Graf 1: Lelaki & Perempuan Mengikut Semua Cawangan (Villa Putra, U19, BRP, KM)
             const branchBox = document.getElementById("teacherChartBranchGender");
             const branchSub = document.getElementById("teacherBranchChartSub");
             if (branchSub) {
@@ -2132,7 +2048,6 @@
                 `;
             }
 
-            // Graf 2: Pecahan Kategori (Tadika Sahaja 5&6, Tadika & Transit 5&6, Pra, KEMAS, PPKI, Thn 1-6, Sek Men)
             const catBox = document.getElementById("teacherChartCategoryGender");
             if (catBox) {
                 const scopedStudents = branchFilter === "ALL"
@@ -2140,8 +2055,10 @@
                     : yearStudents.filter(s => s.branch === branchFilter);
 
                 const categories = [
-                    { label: "Tdk 5&6", filter: s => (s.age === "5 Tahun" || s.age === "6 Tahun") && s.package === "Tadika Sahaja" },
-                    { label: "Tdk+Tr", filter: s => (s.age === "5 Tahun" || s.age === "6 Tahun") && s.package === "Tadika & Transit" },
+                    { label: "3 Thn", filter: s => s.age === "3 Tahun" },
+                    { label: "4 Thn", filter: s => s.age === "4 Tahun" },
+                    { label: "5 Thn", filter: s => s.age === "5 Tahun" },
+                    { label: "6 Thn", filter: s => s.age === "6 Tahun" },
                     { label: "Pra", filter: s => s.age === "Pra Sekolah" },
                     { label: "KEMAS", filter: s => s.age === "KEMAS" },
                     { label: "PPKI", filter: s => s.age === "PPKI" },
@@ -2158,32 +2075,36 @@
                     const sub = scopedStudents.filter(c.filter);
                     return {
                         label: c.label,
+                        total: sub.length,
                         male: sub.filter(s => s.gender === "Lelaki").length,
                         female: sub.filter(s => s.gender === "Perempuan").length
                     };
                 });
 
-                const maxCat = Math.max(4, ...catData.flatMap(d => [d.male, d.female]));
-                const w = 640, h = 215, padB = 34, padT = 24, chartH = h - padB - padT;
+                const maxCat = Math.max(4, ...catData.map(d => d.total));
+                const w = 780, h = 230, padB = 34, padT = 30, chartH = h - padB - padT;
                 const colW = w / catData.length;
 
                 const catBars = catData.map((d, i) => {
                     const cx = i * colW + colW / 2;
+                    const tH = (d.total / maxCat) * chartH;
                     const mH = (d.male / maxCat) * chartH;
                     const fH = (d.female / maxCat) * chartH;
                     return `
                         <g>
-                            <rect x="${cx - 11}" y="${padT + chartH - mH}" width="10" height="${Math.max(mH, 2)}" rx="3" fill="#0284c7" />
-                            <text x="${cx - 6}" y="${padT + chartH - mH - 4}" text-anchor="middle" font-size="9" font-weight="700" fill="#0369a1">${d.male}</text>
-                            <rect x="${cx + 1}" y="${padT + chartH - fH}" width="10" height="${Math.max(fH, 2)}" rx="3" fill="#ec4899" />
-                            <text x="${cx + 6}" y="${padT + chartH - fH - 4}" text-anchor="middle" font-size="9" font-weight="700" fill="#be185d">${d.female}</text>
+                            <rect x="${cx - 16}" y="${padT + chartH - tH}" width="10" height="${Math.max(tH, 2)}" rx="3" fill="#882d3c" />
+                            <text x="${cx - 11}" y="${padT + chartH - tH - 4}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#5c1824">${d.total}</text>
+                            <rect x="${cx - 5}" y="${padT + chartH - mH}" width="9" height="${Math.max(mH, 2)}" rx="3" fill="#0284c7" />
+                            <text x="${cx - 0.5}" y="${padT + chartH - mH - 4}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0369a1">${d.male}</text>
+                            <rect x="${cx + 5}" y="${padT + chartH - fH}" width="9" height="${Math.max(fH, 2)}" rx="3" fill="#ec4899" />
+                            <text x="${cx + 9.5}" y="${padT + chartH - fH - 4}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#be185d">${d.female}</text>
                             <text x="${cx}" y="${h - 10}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e293b">${d.label}</text>
                         </g>
                     `;
                 }).join("");
 
                 catBox.innerHTML = `
-                    <svg viewBox="0 0 ${w} ${h}" class="w-full min-w-[560px] h-auto max-h-[225px]">
+                    <svg viewBox="0 0 ${w} ${h}" class="w-full min-w-[680px] h-auto max-h-[235px]">
                         <line x1="8" y1="${padT + chartH}" x2="${w - 8}" y2="${padT + chartH}" stroke="#ebd3d7" stroke-width="1.5" />
                         ${catBars}
                     </svg>
@@ -2344,7 +2265,6 @@
         function renderDashboardCharts(yearStudents) {
             const branches = getBranchList();
 
-            // Carta 1: Lelaki & Perempuan mengikut 4 Cawangan
             const branchData = branches.map(b => {
                 const list = yearStudents.filter(s => s.branch === b.id);
                 return {
@@ -2377,7 +2297,6 @@
                 </svg>
             `;
 
-            // Carta 2: Pecahan Tahap Tadika (3–6 Thn) & Transit
             const stageBuckets = [
                 { label: "3 Thn", count: yearStudents.filter(s => s.age === "3 Tahun").length, color: "#9e3b4b" },
                 { label: "4 Thn", count: yearStudents.filter(s => s.age === "4 Tahun").length, color: "#882d3c" },
@@ -2405,7 +2324,6 @@
                 </svg>
             `;
 
-            // Carta 3: Trend Enrolmen 2027 - 2030
             const yearData = YEARS.map(yr => ({
                 label: yr,
                 count: appState.students.filter(s => s.year === yr).length,
@@ -2847,7 +2765,6 @@
             const branchSel = document.getElementById("stuBranch");
             branchSel.innerHTML = getBranchList().map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join("");
 
-            // Reset bahagian adik-beradik
             const siblingsSection = document.getElementById("siblingsSection");
             const siblingsContainer = document.getElementById("siblingsListContainer");
             const addSiblingBtn = document.getElementById("addSiblingRowBtn");
@@ -3010,7 +2927,6 @@
                 }
                 showToast("Rekod pelajar berjaya dikemas kini.", "success");
             } else {
-                // Kumpul rekod adik-beradik jika ditambah
                 const siblingRows = Array.from(document.querySelectorAll("#siblingsListContainer .sibling-row"));
                 const siblingRecords = siblingRows.map((row, idx) => {
                     const sibName = (row.querySelector(".sib-name").value || "").trim();
@@ -3051,7 +2967,6 @@
                     extraFees: []
                 };
 
-                // Masukkan adik-beradik dan pelajar utama ke dalam senarai
                 if (siblingRecords.length > 0) {
                     appState.students.unshift(...siblingRecords.reverse());
                 }
@@ -3296,7 +3211,6 @@
             saveBtn.disabled = true;
             saveBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Menyimpan...</span>`;
 
-            // Jika terdapat imej baharu belum ada pautan Drive, hantar ke Google Apps Script
             if (appState.currentFeeReceiptBase64 && !appState.currentFeeDriveUrl && appState.gasUrl) {
                 try {
                     const res = await fetch(appState.gasUrl, {
