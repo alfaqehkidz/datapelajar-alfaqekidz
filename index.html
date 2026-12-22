@@ -541,25 +541,32 @@
             </div>
 
             <!-- Keadaan Kosong -->
-            <div id="mengajiEmptyState" class="hidden rounded-2xl bg-white border border-slate-200/80 p-8 text-center shadow-burgundy space-y-2">
+            <div id="mengajiEmptyState" class="hidden rounded-2xl bg-white border border-slate-200/80 p-8 text-center shadow-burgundy space-y-3">
                 <div class="w-12 h-12 rounded-full bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7] flex items-center justify-center text-lg mx-auto">
                     <i class="fa-solid fa-users"></i>
                 </div>
                 <h3 class="text-base font-bold text-[#5c1824]">Tiada Senarai Pelajar Ditemui</h3>
-                <p class="text-xs text-slate-600 max-w-md mx-auto">Belum ada rekod pelajar bagi cawangan, tahap atau sesi yang dipilih.</p>
+                <p class="text-xs text-slate-600 max-w-md mx-auto">Belum ada rekod pelajar bagi cawangan, tahap atau sesi yang dipilih. Klik butang di bawah untuk memuatkan senarai nama contoh atau segerak dari Google Sheets.</p>
+                <div class="flex flex-wrap justify-center gap-2 pt-1">
+                    <button onclick="confirmRestoreSampleData()" class="px-4 py-2 rounded-full bg-burgundy-gradient text-white text-xs font-bold shadow-burgundy transition">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Muat Contoh Senarai Pelajar
+                    </button>
+                    <button onclick="syncWithGoogleSheets('pull')" class="px-4 py-2 rounded-full bg-[#ecfdf5] text-[#047857] border border-[#a7f3d0] text-xs font-bold hover:bg-emerald-100 transition">
+                        <i class="fa-solid fa-rotate mr-1"></i> Segerak Google Sheets
+                    </button>
+                </div>
             </div>
         </section>
 
-        <!-- ==================== PAPARAN 3: MENGAJI (ASAS & CARIAN NAMA) ==================== -->
+        <!-- ==================== PAPARAN 3: MENGAJI (ASINGSAN DENGAN CARIAN NAMA) ==================== -->
         <section id="kelasMengajiView" class="hidden space-y-4">
-            <!-- Sepanduk Mengaji -->
-            <div class="rounded-2xl bg-white border border-[#a7f3d0] p-4 sm:p-5 shadow-burgundy flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="rounded-2xl bg-white border border-slate-200/80 p-4 sm:p-5 shadow-burgundy flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div class="space-y-1">
                     <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[#ecfdf5] text-[#047857] border border-[#a7f3d0] text-[11px] font-bold">
                         <i class="fa-solid fa-book-quran"></i>
-                        <span>Mengaji • Rekod Pelajar & No. Resit 12 Bulan</span>
+                        <span>Mengaji • Rekod No. Resit 12 Bulan</span>
                     </div>
-                    <h2 class="text-lg sm:text-xl font-bold text-[#047857]">
+                    <h2 class="text-lg sm:text-xl font-bold text-[#5c1824]">
                         Senarai Pelajar Mengaji — Sesi <span id="kelasMengajiYearLabel">2027</span>
                     </h2>
                     <p id="kelasMengajiRoleSub" class="text-xs text-slate-600 font-semibold">
@@ -568,26 +575,26 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 shrink-0">
-                    <span id="mengajiAutoCountBadge" class="px-3 py-1.5 rounded-full bg-[#ecfdf5] text-[#047857] border border-[#a7f3d0] text-xs font-extrabold">
+                    <span id="mengajiAutoCountBadge" class="px-3 py-1 rounded-full bg-[#ecfdf5] text-[#047857] border border-[#a7f3d0] text-xs font-extrabold">
                         0 Pelajar Mengaji
                     </span>
-                    <button id="adminAddMengajiBtn" onclick="openTeacherAddStudentModal()" class="hidden px-4 py-2 rounded-full bg-[#047857] hover:bg-emerald-800 text-white text-xs font-bold shadow transition items-center gap-1.5">
-                        <i class="fa-solid fa-plus"></i>
+                    <button id="adminAddMengajiBtn" onclick="openTeacherAddStudentModal()" class="hidden px-4 py-2 rounded-full bg-burgundy-gradient text-white text-xs font-bold shadow-burgundy transition items-center gap-1.5">
+                        <i class="fa-solid fa-user-plus"></i>
                         <span>Tambah Pelajar Mengaji</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Bar Carian Nama & Penapis Cawangan Mengaji -->
+            <!-- Bar Carian & Penapis Cawangan Mengaji -->
             <div class="rounded-2xl bg-white border border-slate-200/80 p-3.5 shadow-burgundy grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <div class="sm:col-span-2 relative">
+                <div class="relative sm:col-span-2">
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-[#047857] text-xs"></i>
-                    <input type="text" id="kelasMengajiSearchInput" oninput="renderKelasMengajiView()" placeholder="Cari nama pelajar mengaji, no. resit bulanan, umur atau no. telefon..." class="w-full pl-9 pr-8 py-2 rounded-full bg-[#ecfdf5]/60 border border-[#a7f3d0] focus:border-[#047857] focus:bg-white focus:outline-none text-xs sm:text-sm font-semibold">
-                    <button type="button" id="clearKelasMengajiSearchBtn" onclick="clearKelasMengajiSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">
-                        <i class="fa-solid fa-circle-xmark"></i>
+                    <input type="text" id="kelasMengajiSearchInput" oninput="renderKelasMengajiView()" placeholder="Cari nama pelajar mengaji, no. resit bulanan atau no. tel..." class="w-full pl-9 pr-9 py-2 rounded-full bg-[#ecfdf5]/60 border border-[#a7f3d0] focus:border-[#047857] focus:bg-white focus:outline-none text-xs font-semibold">
+                    <button type="button" id="clearKelasMengajiSearchBtn" onclick="clearKelasMengajiSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+                        <i class="fa-solid fa-xmark text-xs"></i>
                     </button>
                 </div>
-                <select id="kelasMengajiBranchFilter" onchange="syncTeacherBranchDropdown(this.value)" class="w-full px-3.5 py-2 rounded-full bg-[#ecfdf5]/60 border border-[#a7f3d0] focus:border-[#047857] focus:outline-none text-xs sm:text-sm font-bold text-[#047857]">
+                <select id="kelasMengajiBranchFilter" onchange="syncTeacherBranchDropdown(this.value)" class="w-full px-3.5 py-2 rounded-full bg-[#ecfdf5]/60 border border-[#a7f3d0] focus:border-[#047857] focus:outline-none text-xs font-bold text-[#047857]">
                     <!-- Dijana dinamik oleh JS -->
                 </select>
             </div>
@@ -599,8 +606,8 @@
                         <thead>
                             <tr class="bg-[#ecfdf5] text-[#047857] text-xs font-bold uppercase tracking-wider border-b border-[#a7f3d0]">
                                 <th class="py-3 px-3.5 w-12 text-center">Bil</th>
-                                <th class="py-3 px-3.5 min-w-[190px]">Nama Pelajar (Mengaji)</th>
-                                <th class="py-3 px-3 text-center">Umur / Cawangan</th>
+                                <th class="py-3 px-3.5 min-w-[190px]">Nama Pelajar</th>
+                                <th class="py-3 px-3 text-center">Tahap / Cawangan</th>
                                 <th class="py-3 px-3.5 min-w-[160px]">No. Tel Ibu / Ayah</th>
                                 <th class="py-3 px-3.5 min-w-[360px]">Rekod No. Resit 12 Bulan (Jan – Dis)</th>
                             </tr>
@@ -617,36 +624,35 @@
                 <!-- Dijana oleh JS -->
             </div>
 
-            <div id="mengajiAutoEmpty" class="hidden rounded-2xl bg-white border border-[#a7f3d0] p-8 text-center text-xs font-bold text-[#047857]">
-                Tiada pelajar mengaji ditemui bagi carian atau cawangan ini.
+            <div id="mengajiAutoEmpty" class="hidden rounded-2xl bg-white border border-[#a7f3d0] p-8 text-center text-xs font-semibold text-[#047857] shadow-burgundy">
+                Belum ada pelajar yang ditandakan Ambil Mengaji bagi cawangan / carian ini.
             </div>
         </section>
 
         <!-- ==================== PAPARAN 4: SENARAI PELAJAR CAWANGAN (ADMIN) ==================== -->
         <section id="branchView" class="hidden space-y-4">
-            <!-- Bar Atas Cawangan -->
             <div class="rounded-2xl bg-white border border-slate-200/80 p-4 sm:p-5 shadow-burgundy flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div class="space-y-1">
                     <div class="flex items-center gap-2 flex-wrap">
                         <span class="px-2.5 py-0.5 rounded-full bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7] text-[11px] font-bold">
-                            <i class="fa-solid fa-school mr-1"></i> Cawangan Tadika & Transit
+                            <i class="fa-solid fa-school mr-1"></i> Cawangan Tadika
                         </span>
                         <span class="px-2.5 py-0.5 rounded-full bg-[#f9eaed] text-[#5c1824] text-[11px] font-bold">
                             Sesi <span id="branchViewYearBadge">2027</span>
                         </span>
                     </div>
-                    <div class="flex items-center gap-2 pt-0.5">
+                    <div class="flex items-center gap-2.5">
                         <h2 id="branchViewTitle" class="text-xl sm:text-2xl font-bold text-[#5c1824]">Villa Putra</h2>
-                        <button id="renameKmBtn" onclick="openRenameBranchModal()" class="hidden px-3 py-1 rounded-full bg-[#fdf2f4] hover:bg-[#fae4e8] text-[#882d3c] border border-[#ebd3d7] text-xs font-bold transition items-center gap-1.5">
+                        <button id="renameKmBtn" onclick="openRenameBranchModal()" class="hidden px-2.5 py-1 rounded-full bg-[#fdf2f4] hover:bg-[#fae4e8] text-[#882d3c] border border-[#ebd3d7] text-xs font-bold transition items-center gap-1">
                             <i class="fa-solid fa-pen"></i>
                             <span>Tukar Nama</span>
                         </button>
                     </div>
-                    <p class="text-xs text-slate-600 font-semibold">Pengurusan rekod pelajar (3–6 Thn & Transit), checklist yuran bulanan, serta muat naik resit ke Google Drive.</p>
+                    <p class="text-xs text-slate-600 font-semibold">Pengurusan rekod pelajar, checklist yuran pendaftaran & bulanan, serta muat naik resit Google Drive.</p>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="exportCurrentBranchCSV()" class="px-3.5 py-2 rounded-full bg-[#ecfdf5] hover:bg-emerald-100 text-[#047857] border border-[#a7f3d0] text-xs font-bold transition flex items-center gap-1.5">
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button onclick="exportCurrentBranchCSV()" class="px-4 py-2 rounded-full bg-[#ecfdf5] hover:bg-emerald-100 text-[#047857] border border-[#a7f3d0] text-xs font-bold transition flex items-center gap-1.5">
                         <i class="fa-solid fa-file-csv text-sm"></i>
                         <span>Eksport CSV</span>
                     </button>
@@ -657,7 +663,7 @@
                 </div>
             </div>
 
-            <!-- Bar Penapis & Carian Pantas -->
+            <!-- Bar Penapis & Carian Pantas Admin -->
             <div class="rounded-2xl bg-white border border-slate-200/80 p-3.5 shadow-burgundy space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div id="ageFilterPills" class="flex flex-wrap items-center gap-1.5">
@@ -671,13 +677,14 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                     <div class="relative">
                         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-[#882d3c]/70 text-xs"></i>
-                        <input type="text" id="searchInput" oninput="renderStudentList()" placeholder="Cari nama, kelas, no. tel, remark..." class="w-full pl-9 pr-4 py-2 rounded-full bg-[#fdf2f4] hover:bg-[#fae4e8]/60 focus:bg-white border border-[#ebd3d7] focus:border-[#882d3c] focus:outline-none text-xs font-semibold transition">
+                        <input type="text" id="searchInput" oninput="renderStudentList()" placeholder="Cari nama, kelas, no. tel, remark..." class="w-full pl-9 pr-4 py-2 rounded-full bg-[#fdf2f4] border border-[#ebd3d7] focus:border-[#882d3c] focus:bg-white focus:outline-none text-xs font-semibold">
                     </div>
+
                     <select id="filterPackage" onchange="renderStudentList()" class="w-full px-3.5 py-2 rounded-full bg-[#fdf2f4] border border-[#ebd3d7] focus:border-[#882d3c] focus:outline-none text-xs font-bold text-[#1e293b]">
                         <option value="ALL">Semua Pakej & Transit</option>
                         <option value="Tadika Sahaja">Tadika Sahaja</option>
                         <option value="Tadika & Transit">Tadika & Transit</option>
-                        <option value="Transit Sahaja">Transit Sahaja (Pra/KEMAS/PPKI/Thn 1–6/Sek Men)</option>
+                        <option value="Transit Sahaja">Transit Sahaja</option>
                         <option value="Transit Tadika Luar">Transit Tadika Luar</option>
                     </select>
 
@@ -697,19 +704,19 @@
                 </div>
             </div>
 
-            <!-- Jadual Desktop -->
+            <!-- Jadual Desktop Admin -->
             <div class="hidden lg:block rounded-2xl bg-white border border-slate-200/80 shadow-burgundy overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-[#fdf2f4] text-[#5c1824] text-xs font-bold uppercase tracking-wider border-b border-[#ebd3d7]">
                                 <th class="py-3 px-4 w-12 text-center">Bil</th>
-                                <th class="py-3 px-4 min-w-[230px]">Maklumat Pelajar</th>
-                                <th class="py-3 px-4 min-w-[175px]">Hubungan Ibu / Ayah</th>
-                                <th class="py-3 px-3 text-center">Umur / Kelas</th>
+                                <th class="py-3 px-4 min-w-[220px]">Maklumat Pelajar</th>
+                                <th class="py-3 px-4 min-w-[170px]">Hubungan Ibu / Ayah</th>
+                                <th class="py-3 px-3 text-center">Tahap / Kelas</th>
                                 <th class="py-3 px-3 text-center">Pakej</th>
-                                <th class="py-3 px-4 min-w-[330px]">Checklist Yuran (Daftar, Jan–Dis & Lain)</th>
-                                <th class="py-3 px-4 text-right w-28">Tindakan</th>
+                                <th class="py-3 px-4 min-w-[320px]">Checklist Yuran (Daftar, Jan–Dis & Lain)</th>
+                                <th class="py-3 px-4 text-right w-24">Tindakan</th>
                             </tr>
                         </thead>
                         <tbody id="desktopStudentTableBody" class="divide-y divide-slate-100 text-sm">
@@ -719,25 +726,23 @@
                 </div>
             </div>
 
-            <!-- Kad Mudah Alih & Tablet -->
+            <!-- Kad Mudah Alih Admin -->
             <div id="mobileStudentCardsContainer" class="lg:hidden space-y-3">
                 <!-- Dijana oleh JS -->
             </div>
 
-            <!-- Keadaan Kosong (Empty State) -->
+            <!-- Keadaan Kosong Admin -->
             <div id="emptyStudentState" class="hidden rounded-2xl bg-white border border-slate-200/80 p-8 text-center shadow-burgundy space-y-3">
-                <div class="w-14 h-14 rounded-full bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7] flex items-center justify-center text-xl mx-auto">
+                <div class="w-12 h-12 rounded-full bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7] flex items-center justify-center text-lg mx-auto">
                     <i class="fa-solid fa-folder-open"></i>
                 </div>
-                <div class="max-w-md mx-auto space-y-1">
-                    <h3 class="text-base font-bold text-[#5c1824]">Tiada Rekod Pelajar Ditemui</h3>
-                    <p class="text-xs text-slate-600">Belum ada pelajar didaftarkan bagi cawangan dan sesi ini, atau tiada padanan untuk penapis carian anda.</p>
-                </div>
+                <h3 class="text-base font-bold text-[#5c1824]">Tiada Rekod Pelajar Ditemui</h3>
+                <p class="text-xs text-slate-600 max-w-md mx-auto">Belum ada pelajar didaftarkan bagi cawangan dan sesi ini, atau tiada padanan untuk penapis carian anda.</p>
                 <div class="flex flex-wrap justify-center gap-2 pt-1">
                     <button onclick="openStudentModal()" class="px-4 py-2 rounded-full bg-burgundy-gradient text-white text-xs font-bold shadow-burgundy transition">
                         <i class="fa-solid fa-user-plus mr-1"></i> Daftar Pelajar Pertama
                     </button>
-                    <button onclick="resetFilters()" class="px-3.5 py-2 rounded-full bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7] text-xs font-bold hover:bg-[#fae4e8] transition">
+                    <button onclick="resetFilters()" class="px-4 py-2 rounded-full bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7] text-xs font-bold hover:bg-[#fae4e8] transition">
                         Set Semula Penapis
                     </button>
                 </div>
@@ -1586,22 +1591,22 @@
             const mengajiView = document.getElementById("teacherMengajiView");
             const kelasMengajiView = document.getElementById("kelasMengajiView");
 
-            dashView.classList.add("hidden");
-            branchView.classList.add("hidden");
-            mengajiView.classList.add("hidden");
-            kelasMengajiView.classList.add("hidden");
+            if (dashView) dashView.classList.add("hidden");
+            if (branchView) branchView.classList.add("hidden");
+            if (mengajiView) mengajiView.classList.add("hidden");
+            if (kelasMengajiView) kelasMengajiView.classList.add("hidden");
 
             if (appState.activeBranch === "MENGAJI") {
-                mengajiView.classList.remove("hidden");
+                if (mengajiView) mengajiView.classList.remove("hidden");
                 renderTeacherMengajiView();
             } else if (appState.activeBranch === "KELAS_MENGAJI") {
-                kelasMengajiView.classList.remove("hidden");
+                if (kelasMengajiView) kelasMengajiView.classList.remove("hidden");
                 renderKelasMengajiView();
             } else if (appState.activeBranch === "ALL") {
-                dashView.classList.remove("hidden");
+                if (dashView) dashView.classList.remove("hidden");
                 renderDashboard();
             } else {
-                branchView.classList.remove("hidden");
+                if (branchView) branchView.classList.remove("hidden");
                 renderBranchView();
             }
         }
@@ -2523,22 +2528,39 @@
                 s => s.branch === appState.activeBranch && s.year === appState.activeYear
             );
 
-            const transitTotal = branchStudents.filter(s => isStudentTransit(s)).length;
+            const labelMap = {
+                "3 Tahun": "3 Tahun",
+                "4 Tahun": "4 Tahun",
+                "5 Tahun": "5 Tahun",
+                "6 Tahun": "6 Tahun",
+                "Tadika Luar": "Tdk Luar",
+                "Pra Sekolah (5 Tahun)": "Pra 5 Thn",
+                "Pra Sekolah (6 Tahun)": "Pra 6 Thn",
+                "KEMAS (5 Tahun)": "KEMAS 5 Thn",
+                "KEMAS (6 Tahun)": "KEMAS 6 Thn",
+                "PPKI": "PPKI",
+                "Tahun 1": "Thn 1",
+                "Tahun 2": "Thn 2",
+                "Tahun 3": "Thn 3",
+                "Tahun 4": "Thn 4",
+                "Tahun 5": "Thn 5",
+                "Tahun 6": "Thn 6",
+                "Sek Men": "Sek Men"
+            };
 
             const pills = [
                 { key: "ALL", label: "Semua", count: branchStudents.length },
-                ...TADIKA_AGE_GROUPS.map(age => ({
-                    key: age,
-                    label: age,
-                    count: branchStudents.filter(s => s.age === age).length
-                })),
-                { key: "TRANSIT_ALL", label: "Transit (Sek/Pra/Luar)", count: transitTotal }
+                ...ALL_STAGES.map(stage => ({
+                    key: stage,
+                    label: labelMap[stage] || stage,
+                    count: branchStudents.filter(s => s.age === stage).length
+                }))
             ];
 
             container.innerHTML = pills.map(p => {
                 const active = appState.activeAgeFilter === p.key;
                 return `
-                    <button onclick="setAgeFilter('${p.key}')" class="px-3 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5 ${active ? 'bg-burgundy-gradient text-white shadow-burgundy' : 'bg-[#fdf2f4] hover:bg-[#fae4e8] text-[#5c1824] border border-[#ebd3d7]'}">
+                    <button onclick="setAgeFilter('${p.key}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition flex items-center gap-1.5 ${active ? 'bg-burgundy-gradient text-white shadow-burgundy' : 'bg-[#fdf2f4] hover:bg-[#fae4e8] text-[#5c1824] border border-[#ebd3d7]'}">
                         <span>${p.label}</span>
                         <span class="px-1.5 py-0.2 rounded-full text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-white text-[#882d3c]'}">${p.count}</span>
                     </button>
