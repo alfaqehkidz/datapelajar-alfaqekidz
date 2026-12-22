@@ -1388,6 +1388,62 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL 9: SAHKAN DAH BAYAR (PINDAH KE SENARAI RASMI) ==================== -->
+    <div id="sambungPaidModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border border-[#a7f3d0] shadow-burgundy-lg w-full max-w-md overflow-hidden animate-modal">
+            <div class="bg-[#047857] text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <h3 class="text-base font-bold">Sahkan Bayaran & Masuk Rasmi</h3>
+                </div>
+                <button onclick="closeSambungPaidModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="submitSambungPaidForm(event)" class="p-6 space-y-3.5">
+                <input type="hidden" id="paidSambungId">
+                <div class="p-3 rounded-2xl bg-[#ecfdf5] border border-[#a7f3d0]">
+                    <span class="text-[11px] font-bold text-[#047857] block">Pelajar:</span>
+                    <div id="paidSambungNameDisplay" class="text-sm font-bold text-slate-900 mt-0.5"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-[#5c1824] mb-1">Jantina *</label>
+                        <select id="paidSambungGender" required class="w-full px-3.5 py-2 rounded-2xl bg-[#fdf2f4] border border-[#ebd3d7] text-xs sm:text-sm font-semibold">
+                            <option value="Lelaki">Lelaki</option>
+                            <option value="Perempuan">Perempuan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#5c1824] mb-1">Pakej *</label>
+                        <select id="paidSambungPackage" required class="w-full px-3.5 py-2 rounded-2xl bg-[#fdf2f4] border border-[#ebd3d7] text-xs sm:text-sm font-semibold">
+                            <option value="Tadika Sahaja">Tadika Sahaja</option>
+                            <option value="Tadika & Transit">Tadika & Transit</option>
+                            <option value="Transit Sahaja">Transit Sahaja</option>
+                            <option value="Transit Tadika Luar">Transit Tadika Luar</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-[#5c1824] mb-1">No. Resit</label>
+                        <input type="text" id="paidSambungReceiptNo" placeholder="Cth: R-2027-015" class="w-full px-3.5 py-2 rounded-2xl bg-[#fdf2f4] border border-[#ebd3d7] text-xs sm:text-sm font-bold text-[#5c1824]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#5c1824] mb-1">Jumlah Bayaran (RM)</label>
+                        <input type="number" step="0.01" min="0" id="paidSambungAmount" placeholder="0.00" class="w-full px-3.5 py-2 rounded-2xl bg-[#fdf2f4] border border-[#ebd3d7] text-xs sm:text-sm font-bold text-[#047857]">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeSambungPaidModal()" class="px-4 py-2 rounded-full bg-[#fdf2f4] text-[#882d3c] text-xs font-bold">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-full bg-[#047857] hover:bg-emerald-800 text-white text-xs font-bold shadow transition">
+                        <i class="fa-solid fa-check mr-1"></i> Sahkan & Pindah
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- ==================== TOAST PEMBERITAHUAN ==================== -->
     <div id="toastContainer" class="fixed bottom-5 right-5 z-[80] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
@@ -1659,40 +1715,37 @@
             const allCount = yearStudents.length;
             const mengajiCount = yearStudents.filter(s => Boolean(s.takeMengaji)).length;
             const sambungCount = appState.sambungList.filter(s => s.year === appState.activeYear).length;
-
-            // Dropdown Bahagian Guru, Mengaji & Sambung (Belum Bayar)
-            const isTeacherOrMengaji = appState.activeBranch === "MENGAJI" || appState.activeBranch === "KELAS_MENGAJI" || appState.activeBranch === "SAMBUNG_UNPAID";
+            // Dropdown Bahagian Guru & Mengaji (Sambung Belum Bayar dipindahkan ke Admin sahaja)
+            const isTeacherOrMengaji = appState.activeBranch === "MENGAJI" || appState.activeBranch === "KELAS_MENGAJI";
             let branchHtml = `
                 <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition shrink-0 ${isTeacherOrMengaji ? 'bg-burgundy-gradient text-white shadow-burgundy' : 'bg-[#fdf2f4] text-[#5c1824] border border-[#ebd3d7]'}">
-                    <i class="fa-solid ${appState.activeBranch === 'KELAS_MENGAJI' ? 'fa-book-quran' : (appState.activeBranch === 'SAMBUNG_UNPAID' ? 'fa-hourglass-half' : 'fa-chalkboard-user')}"></i>
+                    <i class="fa-solid ${appState.activeBranch === 'KELAS_MENGAJI' ? 'fa-book-quran' : 'fa-chalkboard-user'}"></i>
                     <select onchange="selectBranch(this.value)" class="bg-transparent font-bold focus:outline-none cursor-pointer pr-1 ${isTeacherOrMengaji ? 'text-white' : 'text-[#5c1824]'}">
                         <option value="MENGAJI" class="text-slate-900" ${appState.activeBranch === 'MENGAJI' ? 'selected' : ''}>Bahagian Guru (${allCount})</option>
                         <option value="KELAS_MENGAJI" class="text-slate-900" ${appState.activeBranch === 'KELAS_MENGAJI' ? 'selected' : ''}>Mengaji (${mengajiCount})</option>
-                        <option value="SAMBUNG_UNPAID" class="text-slate-900" ${appState.activeBranch === 'SAMBUNG_UNPAID' ? 'selected' : ''}>Sambung Belum Bayar (${sambungCount})</option>
                     </select>
                 </div>
             `;
 
-            // Tab Admin (Semua Cawangan & 4 Cawangan)
+            // Tab Admin (Semua Cawangan, Sambung Belum Bayar & 4 Cawangan) sebagai Dropdown
             if (appState.isAdminUnlocked) {
+                const isAdminTab = !isTeacherOrMengaji;
+                const adminIcon = appState.activeBranch === "SAMBUNG_UNPAID"
+                    ? "fa-hourglass-half"
+                    : (appState.activeBranch === "ALL" ? "fa-chart-pie" : "fa-school");
                 branchHtml += `
-                    <button onclick="selectBranch('ALL')" class="px-3.5 py-2 rounded-full text-xs font-bold transition flex items-center gap-2 shrink-0 ${appState.activeBranch === 'ALL' ? 'bg-burgundy-gradient text-white shadow-burgundy' : 'bg-[#fdf2f4] hover:bg-[#fae4e8] text-[#5c1824] border border-[#ebd3d7]'}">
-                        <i class="fa-solid fa-chart-pie"></i>
-                        <span>Semua Cawangan</span>
-                        <span class="px-2 py-0.5 rounded-full text-[11px] ${appState.activeBranch === 'ALL' ? 'bg-white/20 text-white' : 'bg-white text-[#882d3c]'}">${allCount}</span>
-                    </button>
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition shrink-0 ${isAdminTab ? 'bg-burgundy-gradient text-white shadow-burgundy' : 'bg-[#fdf2f4] text-[#5c1824] border border-[#ebd3d7]'}">
+                        <i class="fa-solid ${adminIcon}"></i>
+                        <select onchange="selectBranch(this.value)" class="bg-transparent font-bold focus:outline-none cursor-pointer pr-1 ${isAdminTab ? 'text-white' : 'text-[#5c1824]'}">
+                            <option value="ALL" class="text-slate-900" ${appState.activeBranch === 'ALL' ? 'selected' : ''}>Semua Cawangan (${allCount})</option>
+                            <option value="SAMBUNG_UNPAID" class="text-slate-900" ${appState.activeBranch === 'SAMBUNG_UNPAID' ? 'selected' : ''}>Sambung Belum Bayar (${sambungCount})</option>
+                            ${getBranchList().map(b => {
+                                const count = yearStudents.filter(s => s.branch === b.id).length;
+                                return `<option value="${b.id}" class="text-slate-900" ${appState.activeBranch === b.id ? 'selected' : ''}>${escapeHtml(b.name)} (${count})</option>`;
+                            }).join("")}
+                        </select>
+                    </div>
                 `;
-
-                getBranchList().forEach(b => {
-                    const count = yearStudents.filter(s => s.branch === b.id).length;
-                    const isActive = appState.activeBranch === b.id;
-                    branchHtml += `
-                        <button onclick="selectBranch('${b.id}')" class="px-3.5 py-2 rounded-full text-xs font-bold transition flex items-center gap-2 shrink-0 ${isActive ? 'bg-burgundy-gradient text-white shadow-burgundy' : 'bg-[#fdf2f4] hover:bg-[#fae4e8] text-[#5c1824] border border-[#ebd3d7]'}">
-                            <span>${escapeHtml(b.name)}</span>
-                            <span class="px-2 py-0.5 rounded-full text-[11px] ${isActive ? 'bg-white/20 text-white' : 'bg-white text-[#882d3c]'}">${count}</span>
-                        </button>
-                    `;
-                });
             }
             branchContainer.innerHTML = branchHtml;
 
@@ -1711,7 +1764,7 @@
         }
 
         function selectBranch(branchId) {
-            if (branchId !== "MENGAJI" && branchId !== "KELAS_MENGAJI" && branchId !== "SAMBUNG_UNPAID" && !appState.isAdminUnlocked) {
+            if (branchId !== "MENGAJI" && branchId !== "KELAS_MENGAJI" && !appState.isAdminUnlocked) {
                 appState.pendingTargetBranch = branchId;
                 openAdminAuthModal();
                 return;
@@ -1727,7 +1780,7 @@
         }
 
         function renderAll() {
-            if (appState.activeBranch !== "MENGAJI" && appState.activeBranch !== "KELAS_MENGAJI" && appState.activeBranch !== "SAMBUNG_UNPAID" && !appState.isAdminUnlocked) {
+            if (appState.activeBranch !== "MENGAJI" && appState.activeBranch !== "KELAS_MENGAJI" && !appState.isAdminUnlocked) {
                 appState.activeBranch = "MENGAJI";
             }
 
@@ -2469,6 +2522,9 @@
                     </td>
                     <td class="py-3 px-4 text-right">
                         <div class="inline-flex items-center gap-1.5">
+                            <button onclick="markSambungAsPaid('${item.id}')" class="px-2.5 py-1.5 rounded-full bg-[#ecfdf5] hover:bg-emerald-100 text-[#047857] border border-[#a7f3d0] text-[11px] font-bold transition flex items-center gap-1" title="Tandakan Sudah Bayar & Masuk Senarai Rasmi">
+                                <i class="fa-solid fa-check"></i> Dah Bayar
+                            </button>
                             <button onclick="openSambungModal('${item.id}')" class="w-8 h-8 rounded-full bg-[#fdf2f4] hover:bg-[#fae4e8] text-[#882d3c] border border-[#ebd3d7] flex items-center justify-center transition" title="Sunting">
                                 <i class="fa-solid fa-pen text-xs"></i>
                             </button>
@@ -2492,6 +2548,7 @@
                             <h4 class="text-sm font-bold text-slate-900 mt-1">${escapeHtml(item.name)}</h4>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="markSambungAsPaid('${item.id}')" class="px-2.5 py-1.5 rounded-full bg-[#ecfdf5] text-[#047857] border border-[#a7f3d0] text-[11px] font-bold"><i class="fa-solid fa-check"></i></button>
                             <button onclick="openSambungModal('${item.id}')" class="p-2 rounded-full bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7]"><i class="fa-solid fa-pen text-xs"></i></button>
                             <button onclick="confirmDeleteSambung('${item.id}')" class="p-2 rounded-full bg-rose-50 text-rose-700 border border-rose-200"><i class="fa-solid fa-trash-can text-xs"></i></button>
                         </div>
@@ -2502,328 +2559,292 @@
             `).join("");
         }
 
-        function openSambungModal(editId = null) {
-            const branchSel = document.getElementById("sambungBranch");
-            branchSel.innerHTML = getBranchList().map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join("");
+        function markSambungAsPaid(id) {
+            const item = appState.sambungList.find(s => s.id === id);
+            if (!item) return;
 
-            const ageSel = document.getElementById("sambungAge");
-            ageSel.innerHTML = ALL_STAGES.map(st => `<option value="${st}">${escapeHtml(st)}</option>`).join("");
+            const isTransit = TRANSIT_STAGES.includes(item.age);
+            document.getElementById("paidSambungId").value = item.id;
+            document.getElementById("paidSambungNameDisplay").textContent = `${item.name} (${getBranchDisplayName(item.branch)} • ${item.age})`;
+            document.getElementById("paidSambungGender").value = "Lelaki";
+            document.getElementById("paidSambungPackage").value = item.age === "Tadika Luar" ? "Transit Tadika Luar" : (isTransit ? "Transit Sahaja" : "Tadika Sahaja");
+            document.getElementById("paidSambungReceiptNo").value = "";
+            document.getElementById("paidSambungAmount").value = "";
 
-            if (editId) {
-                const item = appState.sambungList.find(s => s.id === editId);
-                if (!item) return;
-                document.getElementById("sambungModalTitle").textContent = "Sunting Pelajar Sambung (Belum Bayar)";
-                document.getElementById("editSambungId").value = item.id;
-                branchSel.value = item.branch;
-                ageSel.value = item.age;
-                document.getElementById("sambungName").value = item.name;
-                document.getElementById("sambungMotherPhone").value = item.motherPhone || "";
-                document.getElementById("sambungFatherPhone").value = item.fatherPhone || "";
-                document.getElementById("sambungNote").value = item.note || "";
-            } else {
-                document.getElementById("sambungModalTitle").textContent = "Tambah Pelajar Sambung (Belum Bayar)";
-                document.getElementById("editSambungId").value = "";
-                branchSel.value = "Villa Putra";
-                ageSel.value = "5 Tahun";
-                document.getElementById("sambungName").value = "";
-                document.getElementById("sambungMotherPhone").value = "";
-                document.getElementById("sambungFatherPhone").value = "";
-                document.getElementById("sambungNote").value = "";
-            }
-            document.getElementById("sambungModal").classList.remove("hidden");
+            document.getElementById("sambungPaidModal").classList.remove("hidden");
         }
 
-        function closeSambungModal() {
-            document.getElementById("sambungModal").classList.add("hidden");
+        function closeSambungPaidModal() {
+            document.getElementById("sambungPaidModal").classList.add("hidden");
         }
 
-        function saveSambungForm(event) {
+        function submitSambungPaidForm(event) {
             event.preventDefault();
-            const editId = document.getElementById("editSambungId").value;
-            const name = document.getElementById("sambungName").value.trim();
-            if (!name) return;
+            const id = document.getElementById("paidSambungId").value;
+            const item = appState.sambungList.find(s => s.id === id);
+            if (!item) return;
 
-            const payload = {
-                branch: document.getElementById("sambungBranch").value,
-                age: document.getElementById("sambungAge").value,
-                year: appState.activeYear,
-                name: name,
-                motherPhone: document.getElementById("sambungMotherPhone").value.trim(),
-                fatherPhone: document.getElementById("sambungFatherPhone").value.trim(),
-                note: document.getElementById("sambungNote").value.trim(),
+            const gender = document.getElementById("paidSambungGender").value;
+            const pkg = document.getElementById("paidSambungPackage").value;
+            const receiptNo = document.getElementById("paidSambungReceiptNo").value.trim();
+            const amount = parseFloat(document.getElementById("paidSambungAmount").value) || 0;
+
+            const newStudent = {
+                id: "STU-" + Date.now() + "-" + Math.random().toString(36).substring(2, 6).toUpperCase(),
+                branch: item.branch,
+                branchDisplayName: getBranchDisplayName(item.branch),
+                year: item.year || appState.activeYear,
+                name: item.name,
+                age: item.age,
+                className: "",
+                gender: gender,
+                package: pkg,
+                status: "Pelajar Lama",
+                receiptNo: receiptNo,
+                motherPhone: item.motherPhone || "",
+                fatherPhone: item.fatherPhone || "",
+                remark: item.note ? `Sambung (Dah Bayar) - ${item.note}` : "Sambung (Dah Bayar)",
+                takeMengaji: false,
+                mengajiPaid: false,
+                mengajiNote: "",
+                fees: {
+                    daftar: {
+                        paid: true,
+                        amount: amount,
+                        date: new Date().toISOString().split("T")[0],
+                        remark: receiptNo ? `Pindah dari Sambung • Resit: ${receiptNo}` : "Pindah dari senarai Sambung"
+                    }
+                },
+                extraFees: [],
                 updatedAt: new Date().toISOString()
             };
 
-            if (editId) {
-                const idx = appState.sambungList.findIndex(s => s.id === editId);
-                if (idx !== -1) {
-                    appState.sambungList[idx] = { ...appState.sambungList[idx], ...payload };
-                }
-                showToast("Rekod pelajar sambung dikemas kini.", "success");
-            } else {
-                appState.sambungList.unshift({
-                    id: "SMB-" + Date.now() + "-" + Math.random().toString(36).substring(2, 6).toUpperCase(),
-                    ...payload
-                });
-                showToast(`"${name}" ditambah ke senarai Sambung (Belum Bayar).`, "success");
-            }
-
+            appState.students.unshift(newStudent);
+            appState.sambungList = appState.sambungList.filter(s => s.id !== id);
+            persistStudents();
             persistSambung();
-            closeSambungModal();
+            closeSambungPaidModal();
             renderAll();
-        }
-
-        function confirmDeleteSambung(id) {
-            const item = appState.sambungList.find(s => s.id === id);
-            if (!item) return;
-            openCustomConfirm(
-                "Padam Nama Pelajar Sambung?",
-                `Adakah anda pasti mahu memadam "${item.name}" daripada senarai menunggu?`,
-                () => {
-                    appState.sambungList = appState.sambungList.filter(s => s.id !== id);
-                    persistSambung();
-                    renderAll();
-                    showToast("Rekod pelajar sambung telah dipadam.", "info");
-                }
-            );
+            showToast(`"${item.name}" telah dipindahkan ke senarai rasmi!`, "success");
+            syncWithGoogleSheets("push", true);
         }
 
         /* ============================================================================
-           5. PAPARAN 1: DASHBOARD KESELURUHAN (KPI, 3 CARTA BAR SVG & MATRIKS)
+           5. DASHBOARD KESELURUHAN (ADMIN)
            ============================================================================ */
         function renderDashboard() {
             const yr = appState.activeYear;
-            document.getElementById("bannerYearLabel").textContent = yr;
-            document.querySelectorAll(".kpi-year-text").forEach(el => el.textContent = yr);
+            const bannerYear = document.getElementById("bannerYearLabel");
+            if (bannerYear) bannerYear.textContent = yr;
+            document.querySelectorAll(".kpi-year-text").forEach(el => { el.textContent = yr; });
 
             const yearStudents = appState.students.filter(s => s.year === yr);
             const total = yearStudents.length;
             const male = yearStudents.filter(s => s.gender === "Lelaki").length;
             const female = yearStudents.filter(s => s.gender === "Perempuan").length;
 
-            const tadikaOnly = yearStudents.filter(s => s.package === "Tadika Sahaja").length;
-            const tadikaTransit = yearStudents.filter(s => s.package === "Tadika & Transit").length;
-            const transitSchool = yearStudents.filter(s => isStudentTransit(s)).length;
-            const totalTransitAll = tadikaTransit + transitSchool;
-            const transitPct = total > 0 ? Math.round((totalTransitAll / total) * 100) : 0;
-
-            const newStu = yearStudents.filter(s => s.status === "Pelajar Baru").length;
-            const oldStu = yearStudents.filter(s => s.status === "Pelajar Lama").length;
-            const newPct = total > 0 ? Math.round((newStu / total) * 100) : 50;
-            const oldPct = total > 0 ? 100 - newPct : 50;
-
-            let totalCollection = 0;
-            let paidSlotsCount = 0;
-            let driveReceiptsCount = 0;
-            let pendingReceiptCount = 0;
-
-            yearStudents.forEach(stu => {
-                const fees = stu.fees || {};
-                FEE_SLOTS.forEach(slot => {
-                    const rec = fees[slot.key];
-                    if (rec) {
-                        if (rec.paid) {
-                            paidSlotsCount++;
-                            totalCollection += parseFloat(rec.amount) || 0;
-                        }
-                        if (rec.receiptUrl || rec.receiptPreview) {
-                            driveReceiptsCount++;
-                        }
-                        if (rec.pendingReceipt) {
-                            pendingReceiptCount++;
-                        }
-                    }
-                });
-                (stu.extraFees || []).forEach(ex => {
-                    if (ex.paid) {
-                        paidSlotsCount++;
-                        totalCollection += parseFloat(ex.amount) || 0;
-                    }
-                    if (ex.receiptUrl || ex.receiptPreview) {
-                        driveReceiptsCount++;
-                    }
-                    if (ex.pendingReceipt) {
-                        pendingReceiptCount++;
-                    }
-                });
-            });
-
             document.getElementById("kpiTotalStudents").textContent = total;
             document.getElementById("kpiMaleCount").textContent = male;
             document.getElementById("kpiFemaleCount").textContent = female;
 
+            const tadikaOnly = yearStudents.filter(s => s.package === "Tadika Sahaja").length;
+            const tadikaTransit = yearStudents.filter(s => s.package === "Tadika & Transit").length;
+            const transitOnly = yearStudents.filter(s => s.package === "Transit Sahaja" || s.package === "Transit Tadika Luar").length;
             document.getElementById("kpiPkgTadikaOnly").textContent = tadikaOnly;
             document.getElementById("kpiPkgTransit").textContent = tadikaTransit;
-            document.getElementById("kpiPkgTransitSchool").textContent = transitSchool;
+            document.getElementById("kpiPkgTransitSchool").textContent = transitOnly;
+            const transitPct = total > 0 ? Math.round(((tadikaTransit + transitOnly) / total) * 100) : 0;
             document.getElementById("kpiTransitPercent").textContent = `${transitPct}%`;
 
+            const newStu = yearStudents.filter(s => s.status === "Pelajar Baru").length;
+            const oldStu = yearStudents.filter(s => s.status === "Pelajar Lama").length;
+            const newPct = total > 0 ? Math.round((newStu / total) * 100) : 0;
+            const oldPct = total > 0 ? 100 - newPct : 0;
             document.getElementById("kpiNewStudents").textContent = newStu;
             document.getElementById("kpiOldStudents").textContent = oldStu;
-            document.getElementById("kpiNewBar").style.width = `${total > 0 ? newPct : 50}%`;
-            document.getElementById("kpiOldBar").style.width = `${total > 0 ? oldPct : 50}%`;
-            document.getElementById("kpiNewPctText").textContent = `Baru: ${total > 0 ? newPct : 0}%`;
-            document.getElementById("kpiOldPctText").textContent = `Lama: ${total > 0 ? oldPct : 0}%`;
+            document.getElementById("kpiNewBar").style.width = `${newPct}%`;
+            document.getElementById("kpiOldBar").style.width = `${oldPct}%`;
+            document.getElementById("kpiNewPctText").textContent = `Baru: ${newPct}%`;
+            document.getElementById("kpiOldPctText").textContent = `Lama: ${oldPct}%`;
 
-            document.getElementById("kpiTotalCollection").textContent = `RM ${totalCollection.toLocaleString("ms-MY", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
-            document.getElementById("kpiPaidSlotsCount").textContent = paidSlotsCount;
-            document.getElementById("kpiDriveReceiptsCount").textContent = driveReceiptsCount;
+            let totalCollection = 0;
+            let paidSlots = 0;
+            let driveReceipts = 0;
+            let pendingReceipts = 0;
 
-            const warnBadge = document.getElementById("kpiPendingReceiptWarning");
-            if (pendingReceiptCount > 0) {
-                warnBadge.classList.remove("hidden");
-                document.getElementById("kpiPendingReceiptNum").textContent = `${pendingReceiptCount} Resit Tertunda`;
+            yearStudents.forEach(stu => {
+                FEE_SLOTS.forEach(slot => {
+                    const r = (stu.fees || {})[slot.key];
+                    if (r) {
+                        if (r.paid) {
+                            totalCollection += parseFloat(r.amount) || 0;
+                            paidSlots++;
+                        }
+                        if (r.receiptUrl) driveReceipts++;
+                        if (r.pendingReceipt) pendingReceipts++;
+                    }
+                });
+                (stu.extraFees || []).forEach(ex => {
+                    if (ex.paid) {
+                        totalCollection += parseFloat(ex.amount) || 0;
+                        paidSlots++;
+                    }
+                    if (ex.receiptUrl) driveReceipts++;
+                    if (ex.pendingReceipt) pendingReceipts++;
+                });
+            });
+
+            document.getElementById("kpiTotalCollection").textContent = `RM ${totalCollection.toLocaleString("en-MY", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+            document.getElementById("kpiPaidSlotsCount").textContent = paidSlots;
+            document.getElementById("kpiDriveReceiptsCount").textContent = driveReceipts;
+
+            const warnEl = document.getElementById("kpiPendingReceiptWarning");
+            const warnNum = document.getElementById("kpiPendingReceiptNum");
+            if (pendingReceipts > 0) {
+                warnEl.classList.remove("hidden");
+                warnNum.textContent = `${pendingReceipts} Belum Resit`;
             } else {
-                warnBadge.classList.add("hidden");
+                warnEl.classList.add("hidden");
             }
 
-            renderDashboardCharts(yearStudents);
+            renderDashboardCharts(yr, yearStudents);
             renderMatrixTable(yearStudents);
         }
 
-        function renderDashboardCharts(yearStudents) {
+        function renderDashboardCharts(yr, yearStudents) {
             const branches = getBranchList();
 
-            const branchData = branches.map(b => {
-                const list = yearStudents.filter(s => s.branch === b.id);
-                return {
-                    label: b.name.length > 9 ? b.name.substring(0, 8) + "…" : b.name,
-                    male: list.filter(s => s.gender === "Lelaki").length,
-                    female: list.filter(s => s.gender === "Perempuan").length
-                };
-            });
-            const maxGender = Math.max(4, ...branchData.flatMap(d => [d.male, d.female]));
-            const w1 = 340, h1 = 195, padB1 = 30, padT1 = 22, chartH1 = h1 - padB1 - padT1;
-            const colW1 = w1 / branchData.length;
+            // Carta 1: Lelaki & Perempuan mengikut Cawangan
+            const genderBox = document.getElementById("chartGenderBranch");
+            if (genderBox) {
+                const data = branches.map(b => {
+                    const sub = yearStudents.filter(s => s.branch === b.id);
+                    return {
+                        label: b.name.length > 10 ? b.name.substring(0, 9) + "…" : b.name,
+                        male: sub.filter(s => s.gender === "Lelaki").length,
+                        female: sub.filter(s => s.gender === "Perempuan").length
+                    };
+                });
+                const maxVal = Math.max(4, ...data.flatMap(d => [d.male, d.female]));
+                const w = 340, h = 195, padB = 30, padT = 22, chartH = h - padB - padT;
+                const colW = w / data.length;
+                const bars = data.map((d, i) => {
+                    const cx = i * colW + colW / 2;
+                    const mH = (d.male / maxVal) * chartH;
+                    const fH = (d.female / maxVal) * chartH;
+                    return `
+                        <g>
+                            <rect x="${cx - 16}" y="${padT + chartH - mH}" width="14" height="${Math.max(mH, 2)}" rx="4" fill="#882d3c" />
+                            <text x="${cx - 9}" y="${padT + chartH - mH - 4}" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">${d.male}</text>
+                            <rect x="${cx + 2}" y="${padT + chartH - fH}" width="14" height="${Math.max(fH, 2)}" rx="4" fill="#d98a98" />
+                            <text x="${cx + 9}" y="${padT + chartH - fH - 4}" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">${d.female}</text>
+                            <text x="${cx}" y="${h - 8}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">${escapeHtml(d.label)}</text>
+                        </g>
+                    `;
+                }).join("");
+                genderBox.innerHTML = `<svg viewBox="0 0 ${w} ${h}" class="w-full h-auto max-h-[205px]"><line x1="10" y1="${padT + chartH}" x2="${w - 10}" y2="${padT + chartH}" stroke="#ebd3d7" stroke-width="1.5" />${bars}</svg>`;
+            }
 
-            document.getElementById("chartGenderBranch").innerHTML = `
-                <svg viewBox="0 0 ${w1} ${h1}" class="w-full h-auto max-h-[205px]">
-                    <line x1="10" y1="${padT1 + chartH1}" x2="${w1 - 10}" y2="${padT1 + chartH1}" stroke="#ebd3d7" stroke-width="1.5" />
-                    ${branchData.map((d, i) => {
-                        const cx = i * colW1 + colW1 / 2;
-                        const mH = (d.male / maxGender) * chartH1;
-                        const fH = (d.female / maxGender) * chartH1;
-                        return `
-                            <g>
-                                <rect x="${cx - 16}" y="${padT1 + chartH1 - mH}" width="14" height="${Math.max(mH, 2)}" rx="4" fill="#882d3c" />
-                                <text x="${cx - 9}" y="${padT1 + chartH1 - mH - 4}" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">${d.male}</text>
-                                <rect x="${cx + 2}" y="${padT1 + chartH1 - fH}" width="14" height="${Math.max(fH, 2)}" rx="4" fill="#d98a98" />
-                                <text x="${cx + 9}" y="${padT1 + chartH1 - fH - 4}" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">${d.female}</text>
-                                <text x="${cx}" y="${h1 - 8}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">${escapeHtml(d.label)}</text>
-                            </g>
-                        `;
-                    }).join("")}
-                </svg>
-            `;
+            // Carta 2: Pecahan Kumpulan Umur / Transit
+            const ageBox = document.getElementById("chartAgeGroup");
+            if (ageBox) {
+                const groups = [
+                    { label: "3 Thn", count: yearStudents.filter(s => s.age === "3 Tahun").length },
+                    { label: "4 Thn", count: yearStudents.filter(s => s.age === "4 Tahun").length },
+                    { label: "5 Thn", count: yearStudents.filter(s => s.age === "5 Tahun").length },
+                    { label: "6 Thn", count: yearStudents.filter(s => s.age === "6 Tahun").length },
+                    { label: "Transit", count: yearStudents.filter(s => isStudentTransit(s)).length }
+                ];
+                const maxVal = Math.max(4, ...groups.map(g => g.count));
+                const w = 340, h = 195, padB = 30, padT = 22, chartH = h - padB - padT;
+                const colW = w / groups.length;
+                const bars = groups.map((g, i) => {
+                    const cx = i * colW + colW / 2;
+                    const bH = (g.count / maxVal) * chartH;
+                    return `
+                        <g>
+                            <rect x="${cx - 14}" y="${padT + chartH - bH}" width="28" height="${Math.max(bH, 2)}" rx="6" fill="${i === 4 ? '#047857' : '#882d3c'}" />
+                            <text x="${cx}" y="${padT + chartH - bH - 5}" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">${g.count}</text>
+                            <text x="${cx}" y="${h - 8}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">${g.label}</text>
+                        </g>
+                    `;
+                }).join("");
+                ageBox.innerHTML = `<svg viewBox="0 0 ${w} ${h}" class="w-full h-auto max-h-[205px]"><line x1="10" y1="${padT + chartH}" x2="${w - 10}" y2="${padT + chartH}" stroke="#ebd3d7" stroke-width="1.5" />${bars}</svg>`;
+            }
 
-            const stageBuckets = [
-                { label: "3 Thn", count: yearStudents.filter(s => s.age === "3 Tahun").length, color: "#9e3b4b" },
-                { label: "4 Thn", count: yearStudents.filter(s => s.age === "4 Tahun").length, color: "#882d3c" },
-                { label: "5 Thn", count: yearStudents.filter(s => s.age === "5 Tahun").length, color: "#7a2533" },
-                { label: "6 Thn", count: yearStudents.filter(s => s.age === "6 Tahun").length, color: "#5c1824" },
-                { label: "Transit", count: yearStudents.filter(s => isStudentTransit(s)).length, color: "#047857" }
-            ];
-            const maxAge = Math.max(4, ...stageBuckets.map(d => d.count));
-            const colW2 = w1 / stageBuckets.length;
-
-            document.getElementById("chartAgeGroup").innerHTML = `
-                <svg viewBox="0 0 ${w1} ${h1}" class="w-full h-auto max-h-[205px]">
-                    <line x1="10" y1="${padT1 + chartH1}" x2="${w1 - 10}" y2="${padT1 + chartH1}" stroke="#ebd3d7" stroke-width="1.5" />
-                    ${stageBuckets.map((d, i) => {
-                        const cx = i * colW2 + colW2 / 2;
-                        const bH = (d.count / maxAge) * chartH1;
-                        return `
-                            <g>
-                                <rect x="${cx - 14}" y="${padT1 + chartH1 - bH}" width="28" height="${Math.max(bH, 3)}" rx="6" fill="${d.color}" />
-                                <text x="${cx}" y="${padT1 + chartH1 - bH - 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">${d.count}</text>
-                                <text x="${cx}" y="${h1 - 8}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">${d.label}</text>
-                            </g>
-                        `;
-                    }).join("")}
-                </svg>
-            `;
-
-            const yearData = YEARS.map(yr => ({
-                label: yr,
-                count: appState.students.filter(s => s.year === yr).length,
-                active: yr === appState.activeYear
-            }));
-            const maxYr = Math.max(4, ...yearData.map(d => d.count));
-            const colW3 = w1 / yearData.length;
-
-            document.getElementById("chartYearTrend").innerHTML = `
-                <svg viewBox="0 0 ${w1} ${h1}" class="w-full h-auto max-h-[205px]">
-                    <line x1="10" y1="${padT1 + chartH1}" x2="${w1 - 10}" y2="${padT1 + chartH1}" stroke="#ebd3d7" stroke-width="1.5" />
-                    ${yearData.map((d, i) => {
-                        const cx = i * colW3 + colW3 / 2;
-                        const bH = (d.count / maxYr) * chartH1;
-                        return `
-                            <g>
-                                <rect x="${cx - 16}" y="${padT1 + chartH1 - bH}" width="32" height="${Math.max(bH, 3)}" rx="7" fill="${d.active ? '#882d3c' : '#e5bcc3'}" />
-                                <text x="${cx}" y="${padT1 + chartH1 - bH - 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">${d.count}</text>
-                                <text x="${cx}" y="${h1 - 8}" text-anchor="middle" font-size="11" font-weight="700" fill="${d.active ? '#882d3c' : '#475569'}">${d.label}</text>
-                            </g>
-                        `;
-                    }).join("")}
-                </svg>
-            `;
+            // Carta 3: Trend 4 Sesi (2027-2030)
+            const trendBox = document.getElementById("chartYearTrend");
+            if (trendBox) {
+                const yrData = YEARS.map(y => ({
+                    label: y,
+                    count: appState.students.filter(s => s.year === y).length
+                }));
+                const maxVal = Math.max(4, ...yrData.map(d => d.count));
+                const w = 340, h = 195, padB = 30, padT = 22, chartH = h - padB - padT;
+                const colW = w / yrData.length;
+                const bars = yrData.map((d, i) => {
+                    const cx = i * colW + colW / 2;
+                    const bH = (d.count / maxVal) * chartH;
+                    const isCurr = d.label === yr;
+                    return `
+                        <g>
+                            <rect x="${cx - 18}" y="${padT + chartH - bH}" width="36" height="${Math.max(bH, 2)}" rx="6" fill="${isCurr ? '#882d3c' : '#dfb7c1'}" />
+                            <text x="${cx}" y="${padT + chartH - bH - 5}" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">${d.count}</text>
+                            <text x="${cx}" y="${h - 8}" text-anchor="middle" font-size="10.5" font-weight="${isCurr ? '800' : '700'}" fill="${isCurr ? '#882d3c' : '#0f172a'}">${d.label}</text>
+                        </g>
+                    `;
+                }).join("");
+                trendBox.innerHTML = `<svg viewBox="0 0 ${w} ${h}" class="w-full h-auto max-h-[205px]"><line x1="10" y1="${padT + chartH}" x2="${w - 10}" y2="${padT + chartH}" stroke="#ebd3d7" stroke-width="1.5" />${bars}</svg>`;
+            }
         }
 
         function renderMatrixTable(yearStudents) {
             const tbody = document.getElementById("matrixTableBody");
             const tfoot = document.getElementById("matrixTableFoot");
-            const branches = getBranchList();
+            if (!tbody || !tfoot) return;
 
-            let sum3 = 0, sum4 = 0, sum5 = 0, sum6 = 0, sumTransit = 0, sumM = 0, sumF = 0, sumReceipts = 0, sumRM = 0, sumAll = 0;
+            let sum3 = 0, sum4 = 0, sum5 = 0, sum6 = 0, sumTr = 0, sumM = 0, sumF = 0, sumDrive = 0, sumRM = 0, sumAll = 0;
 
-            tbody.innerHTML = branches.map(b => {
+            tbody.innerHTML = getBranchList().map(b => {
                 const list = yearStudents.filter(s => s.branch === b.id);
                 const c3 = list.filter(s => s.age === "3 Tahun").length;
                 const c4 = list.filter(s => s.age === "4 Tahun").length;
                 const c5 = list.filter(s => s.age === "5 Tahun").length;
                 const c6 = list.filter(s => s.age === "6 Tahun").length;
                 const cTr = list.filter(s => isStudentTransit(s)).length;
-                const m = list.filter(s => s.gender === "Lelaki").length;
-                const f = list.filter(s => s.gender === "Perempuan").length;
+                const cM = list.filter(s => s.gender === "Lelaki").length;
+                const cF = list.filter(s => s.gender === "Perempuan").length;
 
-                let receipts = 0;
-                let rm = 0;
+                let bDrive = 0, bRM = 0;
                 list.forEach(stu => {
-                    FEE_SLOTS.forEach(slot => {
-                        const r = (stu.fees || {})[slot.key];
+                    FEE_SLOTS.forEach(sl => {
+                        const r = (stu.fees || {})[sl.key];
                         if (r) {
-                            if (r.paid) rm += parseFloat(r.amount) || 0;
-                            if (r.receiptUrl || r.receiptPreview) receipts++;
+                            if (r.paid) bRM += parseFloat(r.amount) || 0;
+                            if (r.receiptUrl) bDrive++;
                         }
                     });
                     (stu.extraFees || []).forEach(ex => {
-                        if (ex.paid) rm += parseFloat(ex.amount) || 0;
-                        if (ex.receiptUrl || ex.receiptPreview) receipts++;
+                        if (ex.paid) bRM += parseFloat(ex.amount) || 0;
+                        if (ex.receiptUrl) bDrive++;
                     });
                 });
 
-                sum3 += c3; sum4 += c4; sum5 += c5; sum6 += c6; sumTransit += cTr;
-                sumM += m; sumF += f; sumReceipts += receipts; sumRM += rm; sumAll += list.length;
+                sum3 += c3; sum4 += c4; sum5 += c5; sum6 += c6; sumTr += cTr;
+                sumM += cM; sumF += cF; sumDrive += bDrive; sumRM += bRM; sumAll += list.length;
 
                 return `
-                    <tr onclick="selectBranch('${b.id}')" class="cursor-pointer hover:bg-[#fdf2f4] transition group">
-                        <td class="py-3 px-4 font-bold text-[#5c1824] flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-[#882d3c] group-hover:scale-125 transition"></span>
-                            <span>${escapeHtml(b.name)}</span>
-                            <i class="fa-solid fa-arrow-right text-[11px] text-[#882d3c] opacity-0 group-hover:opacity-100 transition"></i>
-                        </td>
+                    <tr onclick="selectBranch('${b.id}')" class="hover:bg-[#fdf2f4] cursor-pointer transition">
+                        <td class="py-3 px-4 font-bold text-[#5c1824]">${escapeHtml(b.name)}</td>
                         <td class="py-3 px-2 text-center">${c3}</td>
                         <td class="py-3 px-2 text-center">${c4}</td>
                         <td class="py-3 px-2 text-center">${c5}</td>
                         <td class="py-3 px-2 text-center">${c6}</td>
-                        <td class="py-3 px-2 text-center text-[#047857] font-bold">${cTr}</td>
-                        <td class="py-3 px-3 text-center text-xs font-extrabold text-slate-950">${m} L / ${f} P</td>
-                        <td class="py-3 px-3 text-center">
-                            <span class="px-2.5 py-0.5 rounded-full bg-[#ecfdf5] text-[#047857] border border-[#a7f3d0] text-xs font-bold">${receipts}</span>
-                        </td>
-                        <td class="py-3 px-4 text-right font-bold text-[#5c1824]">RM ${rm.toLocaleString("ms-MY", { minimumFractionDigits: 0 })}</td>
-                        <td class="py-3 px-4 text-right">
-                            <span class="px-3 py-0.5 rounded-full bg-[#f9eaed] text-[#5c1824] font-extrabold text-xs">${list.length}</span>
-                        </td>
+                        <td class="py-3 px-2 text-center font-bold text-[#047857]">${cTr}</td>
+                        <td class="py-3 px-3 text-center text-xs font-extrabold">${cM} L / ${cF} P</td>
+                        <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded-full bg-[#ecfdf5] text-[#047857] text-xs font-bold">${bDrive}</span></td>
+                        <td class="py-3 px-4 text-right font-bold text-[#5c1824]">RM ${bRM.toFixed(2)}</td>
+                        <td class="py-3 px-4 text-right font-extrabold text-[#882d3c]">${list.length}</td>
                     </tr>
                 `;
             }).join("");
@@ -2835,87 +2856,69 @@
                     <td class="py-3 px-2 text-center">${sum4}</td>
                     <td class="py-3 px-2 text-center">${sum5}</td>
                     <td class="py-3 px-2 text-center">${sum6}</td>
-                    <td class="py-3 px-2 text-center text-[#047857]">${sumTransit}</td>
-                    <td class="py-3 px-3 text-center text-xs font-extrabold text-slate-950">${sumM} L / ${sumF} P</td>
-                    <td class="py-3 px-3 text-center">${sumReceipts} Resit</td>
-                    <td class="py-3 px-4 text-right">RM ${sumRM.toLocaleString("ms-MY", { minimumFractionDigits: 0 })}</td>
-                    <td class="py-3 px-4 text-right">${sumAll} Pelajar</td>
+                    <td class="py-3 px-2 text-center">${sumTr}</td>
+                    <td class="py-3 px-3 text-center text-xs">${sumM} L / ${sumF} P</td>
+                    <td class="py-3 px-3 text-center">${sumDrive}</td>
+                    <td class="py-3 px-4 text-right">RM ${sumRM.toFixed(2)}</td>
+                    <td class="py-3 px-4 text-right">${sumAll}</td>
                 </tr>
             `;
         }
 
         /* ============================================================================
-           6. PAPARAN 4: SENARAI PELAJAR CAWANGAN, CHECKLIST YURAN & REMARK
+           6. PAPARAN CAWANGAN & SENARAI PELAJAR (ADMIN)
            ============================================================================ */
         function renderBranchView() {
             const branchId = appState.activeBranch;
-            const branchName = getBranchDisplayName(branchId);
-            document.getElementById("branchViewTitle").textContent = branchName;
-            document.getElementById("branchViewYearBadge").textContent = appState.activeYear;
+            const yr = appState.activeYear;
+            document.getElementById("branchViewTitle").textContent = getBranchDisplayName(branchId);
+            document.getElementById("branchViewYearBadge").textContent = yr;
 
             const renameBtn = document.getElementById("renameKmBtn");
-            if (branchId === "KM") {
-                renameBtn.classList.remove("hidden");
-                renameBtn.classList.add("inline-flex");
-            } else {
-                renameBtn.classList.add("hidden");
-                renameBtn.classList.remove("inline-flex");
+            if (renameBtn) {
+                if (branchId === "KM") {
+                    renameBtn.classList.remove("hidden");
+                    renameBtn.classList.add("inline-flex");
+                } else {
+                    renameBtn.classList.add("hidden");
+                    renameBtn.classList.remove("inline-flex");
+                }
             }
 
-            renderAgeFilterPills();
+            const branchStudents = appState.students.filter(s => s.branch === branchId && s.year === yr);
+            const pillsBox = document.getElementById("ageFilterPills");
+            if (pillsBox) {
+                const pills = [
+                    { val: "ALL", label: "Semua", count: branchStudents.length },
+                    ...ALL_STAGES.map(st => ({
+                        val: st,
+                        label: st
+                            .replace("Tahun ", "Thn ")
+                            .replace("Pra Sekolah (5 Tahun)", "Pra 5 Thn")
+                            .replace("Pra Sekolah (6 Tahun)", "Pra 6 Thn")
+                            .replace("KEMAS (5 Tahun)", "KEMAS 5 Thn")
+                            .replace("KEMAS (6 Tahun)", "KEMAS 6 Thn")
+                            .replace("Tadika Luar", "Tdk Luar"),
+                        count: branchStudents.filter(s => s.age === st).length
+                    }))
+                ];
+                pillsBox.innerHTML = pills.map(p => {
+                    const isAct = appState.activeAgeFilter === p.val;
+                    return `
+                        <button type="button" onclick="setAdminAgeFilter('${p.val}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition inline-flex items-center gap-1 ${isAct ? 'bg-burgundy-gradient text-white shadow-burgundy' : 'bg-[#fdf2f4] hover:bg-[#fae4e8] text-[#5c1824] border border-[#ebd3d7]'}">
+                            <span>${p.label}</span>
+                            <span class="px-1.5 rounded-full text-[10px] ${isAct ? 'bg-white/20 text-white' : 'bg-white text-[#882d3c]'}">${p.count}</span>
+                        </button>
+                    `;
+                }).join("");
+            }
+
             renderStudentList();
         }
 
-        function renderAgeFilterPills() {
-            const container = document.getElementById("ageFilterPills");
-            const branchStudents = appState.students.filter(
-                s => s.branch === appState.activeBranch && s.year === appState.activeYear
-            );
-
-            const labelMap = {
-                "3 Tahun": "3 Tahun",
-                "4 Tahun": "4 Tahun",
-                "5 Tahun": "5 Tahun",
-                "6 Tahun": "6 Tahun",
-                "Tadika Luar": "Tdk Luar",
-                "Pra Sekolah (5 Tahun)": "Pra 5 Thn",
-                "Pra Sekolah (6 Tahun)": "Pra 6 Thn",
-                "KEMAS (5 Tahun)": "KEMAS 5 Thn",
-                "KEMAS (6 Tahun)": "KEMAS 6 Thn",
-                "PPKI": "PPKI",
-                "Tahun 1": "Thn 1",
-                "Tahun 2": "Thn 2",
-                "Tahun 3": "Thn 3",
-                "Tahun 4": "Thn 4",
-                "Tahun 5": "Thn 5",
-                "Tahun 6": "Thn 6",
-                "Sek Men": "Sek Men"
-            };
-
-            const pills = [
-                { key: "ALL", label: "Semua", count: branchStudents.length },
-                ...ALL_STAGES.map(stage => ({
-                    key: stage,
-                    label: labelMap[stage] || stage,
-                    count: branchStudents.filter(s => s.age === stage).length
-                }))
-            ];
-
-            container.innerHTML = pills.map(p => {
-                const active = appState.activeAgeFilter === p.key;
-                return `
-                    <button onclick="setAgeFilter('${p.key}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition flex items-center gap-1.5 ${active ? 'bg-burgundy-gradient text-white shadow-burgundy' : 'bg-[#fdf2f4] hover:bg-[#fae4e8] text-[#5c1824] border border-[#ebd3d7]'}">
-                        <span>${p.label}</span>
-                        <span class="px-1.5 py-0.2 rounded-full text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-white text-[#882d3c]'}">${p.count}</span>
-                    </button>
-                `;
-            }).join("");
-        }
-
-        function setAgeFilter(ageKey) {
-            appState.activeAgeFilter = ageKey;
-            renderAgeFilterPills();
-            renderStudentList();
+        function setAdminAgeFilter(stageVal) {
+            appState.activeAgeFilter = stageVal;
+            renderBranchView();
         }
 
         function resetFilters() {
@@ -2924,303 +2927,155 @@
             document.getElementById("filterPackage").value = "ALL";
             document.getElementById("filterStatus").value = "ALL";
             document.getElementById("filterFeeStatus").value = "ALL";
-            renderAgeFilterPills();
-            renderStudentList();
-        }
-
-        function hasStudentPendingReceipt(stu) {
-            if ((stu.remark || "").toLowerCase().includes("belum keluar resit")) return true;
-            const fees = stu.fees || {};
-            for (const slot of FEE_SLOTS) {
-                if (fees[slot.key] && fees[slot.key].pendingReceipt) return true;
-            }
-            for (const ex of (stu.extraFees || [])) {
-                if (ex.pendingReceipt) return true;
-            }
-            return false;
-        }
-
-        function hasStudentDriveReceipt(stu) {
-            const fees = stu.fees || {};
-            for (const slot of FEE_SLOTS) {
-                if (fees[slot.key] && (fees[slot.key].receiptUrl || fees[slot.key].receiptPreview)) return true;
-            }
-            for (const ex of (stu.extraFees || [])) {
-                if (ex.receiptUrl || ex.receiptPreview) return true;
-            }
-            return false;
+            renderBranchView();
         }
 
         function renderStudentList() {
-            const searchQuery = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-            const pkgFilter = document.getElementById("filterPackage").value;
-            const statusFilter = document.getElementById("filterStatus").value;
-            const feeFilter = document.getElementById("filterFeeStatus").value;
+            const branchId = appState.activeBranch;
+            const yr = appState.activeYear;
+            const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+            const pkgVal = document.getElementById("filterPackage").value;
+            const statusVal = document.getElementById("filterStatus").value;
+            const feeFilterVal = document.getElementById("filterFeeStatus").value;
 
             const filtered = appState.students.filter(stu => {
-                if (stu.branch !== appState.activeBranch || stu.year !== appState.activeYear) return false;
-                if (appState.activeAgeFilter === "TRANSIT_ALL") {
-                    if (!isStudentTransit(stu)) return false;
-                } else if (appState.activeAgeFilter !== "ALL" && stu.age !== appState.activeAgeFilter) {
-                    return false;
+                if (stu.branch !== branchId || stu.year !== yr) return false;
+                if (appState.activeAgeFilter !== "ALL" && stu.age !== appState.activeAgeFilter) return false;
+                if (pkgVal !== "ALL" && stu.package !== pkgVal) return false;
+                if (statusVal !== "ALL" && stu.status !== statusVal) return false;
+
+                if (feeFilterVal !== "ALL") {
+                    const regPaid = Boolean(stu.fees && stu.fees.daftar && stu.fees.daftar.paid);
+                    const hasDrive = FEE_SLOTS.some(sl => stu.fees && stu.fees[sl.key] && stu.fees[sl.key].receiptUrl) || (stu.extraFees || []).some(ex => ex.receiptUrl);
+                    const hasPending = FEE_SLOTS.some(sl => stu.fees && stu.fees[sl.key] && stu.fees[sl.key].pendingReceipt) || (stu.extraFees || []).some(ex => ex.pendingReceipt);
+                    if (feeFilterVal === "REG_PAID" && !regPaid) return false;
+                    if (feeFilterVal === "REG_UNPAID" && regPaid) return false;
+                    if (feeFilterVal === "HAS_DRIVE_RECEIPT" && !hasDrive) return false;
+                    if (feeFilterVal === "PENDING_RECEIPT" && !hasPending) return false;
                 }
-                if (pkgFilter !== "ALL" && stu.package !== pkgFilter) return false;
-                if (statusFilter !== "ALL" && stu.status !== statusFilter) return false;
 
-                if (feeFilter === "PENDING_RECEIPT" && !hasStudentPendingReceipt(stu)) return false;
-                if (feeFilter === "HAS_DRIVE_RECEIPT" && !hasStudentDriveReceipt(stu)) return false;
-                if (feeFilter === "REG_PAID" && !(stu.fees && stu.fees.daftar && stu.fees.daftar.paid)) return false;
-                if (feeFilter === "REG_UNPAID" && (stu.fees && stu.fees.daftar && stu.fees.daftar.paid)) return false;
-
-                if (searchQuery) {
-                    const haystack = [
-                        stu.name,
-                        stu.receiptNo,
-                        stu.className,
-                        stu.motherPhone,
-                        stu.fatherPhone,
-                        stu.remark,
-                        stu.age,
-                        stu.package
-                    ].join(" ").toLowerCase();
-                    if (!haystack.includes(searchQuery)) return false;
+                if (q) {
+                    const hay = [stu.name, stu.className, stu.age, stu.receiptNo, stu.motherPhone, stu.fatherPhone, stu.remark].join(" ").toLowerCase();
+                    if (!hay.includes(q)) return false;
                 }
                 return true;
             });
 
             document.getElementById("filteredCountLabel").textContent = filtered.length;
-
-            const desktopBody = document.getElementById("desktopStudentTableBody");
-            const mobileContainer = document.getElementById("mobileStudentCardsContainer");
+            const tbody = document.getElementById("desktopStudentTableBody");
+            const mobileBox = document.getElementById("mobileStudentCardsContainer");
             const emptyState = document.getElementById("emptyStudentState");
 
             if (filtered.length === 0) {
-                desktopBody.innerHTML = "";
-                mobileContainer.innerHTML = "";
+                tbody.innerHTML = "";
+                mobileBox.innerHTML = "";
                 emptyState.classList.remove("hidden");
                 return;
             }
             emptyState.classList.add("hidden");
 
-            desktopBody.innerHTML = filtered.map((stu, idx) => {
-                const pendingFlag = hasStudentPendingReceipt(stu);
-                const feePillsHtml = buildFeeChecklistHtml(stu);
+            const buildFeePills = (stu) => {
+                const slotsHtml = FEE_SLOTS.map(slot => {
+                    const r = (stu.fees || {})[slot.key] || {};
+                    const isPaid = Boolean(r.paid);
+                    const isPending = Boolean(r.pendingReceipt);
+                    const hasDrive = Boolean(r.receiptUrl);
+                    const cls = isPaid
+                        ? "bg-[#ecfdf5] text-[#047857] border-[#a7f3d0]"
+                        : "bg-white text-slate-600 border-slate-200 hover:border-[#882d3c]";
+                    return `
+                        <button type="button" onclick="openFeeModal('${stu.id}', '${slot.key}')" class="px-2 py-0.5 rounded-full border text-[10px] font-bold transition inline-flex items-center gap-0.5 ${cls}">
+                            <span>${slot.label}</span>
+                            ${hasDrive ? '<i class="fa-brands fa-google-drive text-[9px]"></i>' : ''}
+                            ${isPending ? '<span class="text-amber-600 font-extrabold">!</span>' : ''}
+                        </button>
+                    `;
+                }).join("");
 
-                const pkgBadgeClass = stu.package === 'Tadika & Transit'
-                    ? 'bg-[#f7e8ef] text-[#571835] border border-[#e2bdd0]'
-                    : (stu.package === 'Transit Sahaja' || stu.package === 'Transit Tadika Luar'
-                        ? 'bg-[#ecfdf5] text-[#047857] border border-[#a7f3d0]'
-                        : 'bg-[#fbf0ee] text-[#61231f] border border-[#ebd0cb]');
-
-                return `
-                    <tr class="hover:bg-[#fdf2f4]/60 transition align-top">
-                        <td class="py-3.5 px-4 text-center font-bold text-slate-600">${idx + 1}</td>
-                        <td class="py-3.5 px-4 space-y-1.5">
-                            <div class="font-bold text-slate-900 text-sm leading-snug">${escapeHtml(stu.name)}</div>
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${stu.status === 'Pelajar Baru' ? 'bg-[#f9eaed] text-[#5c1824] border border-[#e4bec6]' : 'bg-slate-100 text-slate-700'}">
-                                    ${escapeHtml(stu.status)}
-                                </span>
-                                <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold text-slate-950 ${stu.gender === 'Lelaki' ? 'bg-sky-100 border border-sky-200' : 'bg-pink-100 border border-pink-200'}">
-                                    ${escapeHtml(stu.gender)}
-                                </span>
-                                ${stu.receiptNo ? `<span class="px-2 py-0.5 rounded-full bg-[#f9eaed] text-[#5c1824] border border-[#e4bec6] text-[10px] font-bold">Resit: ${escapeHtml(stu.receiptNo)}</span>` : ''}
-                                ${stu.takeMengaji ? `<span class="px-2 py-0.5 rounded-full bg-[#ecfdf5] text-[#047857] border border-[#a7f3d0] text-[10px] font-bold"><i class="fa-solid fa-book-quran mr-1"></i>Mengaji</span>` : ''}
-                                ${pendingFlag ? `
-                                    <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold inline-flex items-center gap-1">
-                                        <i class="fa-solid fa-triangle-exclamation"></i> Belum Keluar Resit
-                                    </span>
-                                ` : ''}
-                            </div>
-                            ${stu.remark ? `<p class="text-xs text-slate-600 italic bg-[#fdf2f4] px-2.5 py-1 rounded-xl border border-[#f0dce0]">${escapeHtml(stu.remark)}</p>` : ''}
-                        </td>
-                        <td class="py-3.5 px-4 space-y-1.5">
-                            ${buildParentPhoneBadges(stu)}
-                        </td>
-                        <td class="py-3.5 px-3 text-center space-y-1">
-                            <span class="px-2.5 py-0.5 rounded-full bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7] text-xs font-bold inline-block">${escapeHtml(stu.age)}</span>
-                            <div class="text-xs font-semibold text-slate-600">${escapeHtml(stu.className || "-")}</div>
-                        </td>
-                        <td class="py-3.5 px-3 text-center">
-                            <span class="px-2.5 py-1 rounded-full text-xs font-bold inline-block ${pkgBadgeClass}">
-                                ${escapeHtml(stu.package)}
-                            </span>
-                        </td>
-                        <td class="py-3.5 px-4">
-                            ${feePillsHtml}
-                        </td>
-                        <td class="py-3.5 px-4 text-right">
-                            <div class="inline-flex items-center gap-1.5">
-                                <button onclick="openStudentModal('${stu.id}')" class="w-8 h-8 rounded-full bg-[#fdf2f4] hover:bg-[#fae4e8] text-[#882d3c] border border-[#ebd3d7] flex items-center justify-center transition" title="Sunting Pelajar">
-                                    <i class="fa-solid fa-pen text-xs"></i>
-                                </button>
-                                <button onclick="confirmDeleteStudent('${stu.id}')" class="w-8 h-8 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 flex items-center justify-center transition" title="Padam Pelajar">
-                                    <i class="fa-solid fa-trash-can text-xs"></i>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join("");
-
-            mobileContainer.innerHTML = filtered.map((stu, idx) => {
-                const pendingFlag = hasStudentPendingReceipt(stu);
-                const feePillsHtml = buildFeeChecklistHtml(stu);
+                const extrasHtml = (stu.extraFees || []).map((ex, ei) => `
+                    <button type="button" onclick="openFeeModal('${stu.id}', 'EXTRA', ${ei})" class="px-2 py-0.5 rounded-full border text-[10px] font-bold bg-indigo-50 text-indigo-800 border-indigo-200 inline-flex items-center gap-0.5">
+                        <span>${escapeHtml(ex.label || 'Lain')}</span>
+                        ${ex.receiptUrl ? '<i class="fa-brands fa-google-drive text-[9px]"></i>' : ''}
+                    </button>
+                `).join("");
 
                 return `
-                    <div class="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-burgundy space-y-3">
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="space-y-1">
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="w-6 h-6 rounded-full bg-[#882d3c] text-white text-xs font-bold flex items-center justify-center">${idx + 1}</span>
-                                    <span class="px-2.5 py-0.5 rounded-full bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7] text-xs font-bold">${escapeHtml(stu.age)}</span>
-                                    <span class="text-xs font-bold text-slate-600">${escapeHtml(stu.className || "Tiada Kelas")}</span>
-                                </div>
-                                <h4 class="text-base font-bold text-slate-900 pt-0.5">${escapeHtml(stu.name)}</h4>
-                            </div>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <button onclick="openStudentModal('${stu.id}')" class="p-2 rounded-full bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7]"><i class="fa-solid fa-pen text-xs"></i></button>
-                                <button onclick="confirmDeleteStudent('${stu.id}')" class="p-2 rounded-full bg-rose-50 text-rose-700 border border-rose-200"><i class="fa-solid fa-trash-can text-xs"></i></button>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#f9eaed] text-[#5c1824]">${escapeHtml(stu.status)}</span>
-                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold text-slate-950 ${stu.gender === 'Lelaki' ? 'bg-sky-100' : 'bg-pink-100'}">${escapeHtml(stu.gender)}</span>
-                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#fbf0ee] text-[#61231f]">${escapeHtml(stu.package)}</span>
-                            ${stu.receiptNo ? `<span class="px-2.5 py-0.5 rounded-full bg-[#f9eaed] text-[#5c1824] border border-[#e4bec6] text-[11px] font-bold">Resit: ${escapeHtml(stu.receiptNo)}</span>` : ''}
-                            ${stu.takeMengaji ? `<span class="px-2.5 py-0.5 rounded-full bg-[#ecfdf5] text-[#047857] border border-[#a7f3d0] text-[11px] font-bold"><i class="fa-solid fa-book-quran mr-1"></i>Mengaji</span>` : ''}
-                            ${pendingFlag ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Belum Keluar Resit</span>` : ''}
-                        </div>
-
-                        <div class="flex flex-wrap gap-2">${buildParentPhoneBadges(stu)}</div>
-
-                        ${stu.remark ? `<p class="text-xs text-slate-600 italic bg-[#fdf2f4] px-3 py-1.5 rounded-xl border border-[#f0dce0]">${escapeHtml(stu.remark)}</p>` : ''}
-
-                        <div class="pt-2 border-t border-slate-100 space-y-1.5">
-                            <span class="text-[11px] font-bold text-[#5c1824] uppercase tracking-wider block">Checklist Yuran & Resit</span>
-                            ${feePillsHtml}
-                        </div>
+                    <div class="flex flex-wrap gap-1">
+                        ${slotsHtml}
+                        ${extrasHtml}
+                        <button type="button" onclick="openFeeModal('${stu.id}', 'EXTRA', -1)" class="px-2 py-0.5 rounded-full border border-dashed border-[#882d3c]/50 text-[#882d3c] text-[10px] font-bold hover:bg-[#fdf2f4]">+ Lain</button>
                     </div>
                 `;
-            }).join("");
-        }
+            };
 
-        function buildParentPhoneBadges(stu) {
-            const parts = [];
-            if (stu.motherPhone) {
-                parts.push(`
-                    <a href="tel:${escapeHtml(stu.motherPhone)}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#fdf2f4] hover:bg-[#fae4e8] text-[#5c1824] border border-[#ebd3d7] text-xs font-bold transition">
-                        <i class="fa-solid fa-phone text-[10px] text-[#882d3c]"></i>
-                        <span>Ibu: ${escapeHtml(stu.motherPhone)}</span>
-                    </a>
-                `);
-            } else {
-                parts.push(`
-                    <button type="button" onclick="openStudentModal('${stu.id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-50 hover:bg-[#fdf2f4] text-slate-500 hover:text-[#882d3c] border border-dashed border-slate-300 text-[11px] font-bold transition">
-                        <i class="fa-solid fa-plus text-[9px]"></i> No. Tel Ibu
-                    </button>
-                `);
-            }
+            tbody.innerHTML = filtered.map((stu, idx) => `
+                <tr class="hover:bg-[#fdf2f4]/50 transition align-top">
+                    <td class="py-3 px-4 text-center font-bold text-slate-600">${idx + 1}</td>
+                    <td class="py-3 px-4">
+                        <div class="font-bold text-slate-900">${escapeHtml(stu.name)}</div>
+                        <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                            <span class="text-[11px] font-extrabold text-slate-950">${escapeHtml(stu.gender)}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-[#f9eaed] text-[#5c1824] text-[10px] font-bold">${escapeHtml(stu.status)}</span>
+                            ${stu.receiptNo ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-[10px] font-bold">${escapeHtml(stu.receiptNo)}</span>` : ""}
+                        </div>
+                        ${stu.remark ? `<div class="text-[11px] text-slate-600 mt-1 italic">${escapeHtml(stu.remark)}</div>` : ""}
+                    </td>
+                    <td class="py-3 px-4">${buildTeacherParentPhonesHtml(stu)}</td>
+                    <td class="py-3 px-3 text-center">
+                        <span class="px-2.5 py-0.5 rounded-full bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7] text-xs font-bold block">${escapeHtml(stu.age)}</span>
+                        ${stu.className ? `<div class="text-[11px] text-slate-600 mt-0.5">${escapeHtml(stu.className)}</div>` : ""}
+                    </td>
+                    <td class="py-3 px-3 text-center">
+                        <span class="px-2 py-0.5 rounded-full bg-[#fbf0ee] text-[#61231f] text-[11px] font-bold">${escapeHtml(stu.package)}</span>
+                    </td>
+                    <td class="py-3 px-4">${buildFeePills(stu)}</td>
+                    <td class="py-3 px-4 text-right">
+                        <div class="inline-flex items-center gap-1">
+                            <button onclick="openStudentModal('${stu.id}')" class="w-8 h-8 rounded-full bg-[#fdf2f4] hover:bg-[#fae4e8] text-[#882d3c] border border-[#ebd3d7] flex items-center justify-center transition" title="Sunting"><i class="fa-solid fa-pen text-xs"></i></button>
+                            <button onclick="confirmDeleteStudent('${stu.id}')" class="w-8 h-8 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 flex items-center justify-center transition" title="Padam"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `).join("");
 
-            if (stu.fatherPhone) {
-                parts.push(`
-                    <a href="tel:${escapeHtml(stu.fatherPhone)}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#fdf2f4] hover:bg-[#fae4e8] text-[#5c1824] border border-[#ebd3d7] text-xs font-bold transition">
-                        <i class="fa-solid fa-phone text-[10px] text-[#882d3c]"></i>
-                        <span>Ayah: ${escapeHtml(stu.fatherPhone)}</span>
-                    </a>
-                `);
-            } else {
-                parts.push(`
-                    <button type="button" onclick="openStudentModal('${stu.id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-50 hover:bg-[#fdf2f4] text-slate-500 hover:text-[#882d3c] border border-dashed border-slate-300 text-[11px] font-bold transition">
-                        <i class="fa-solid fa-plus text-[9px]"></i> No. Tel Ayah
-                    </button>
-                `);
-            }
-            return parts.join(" ");
-        }
-
-        function buildFeeChecklistHtml(stu) {
-            const fees = stu.fees || {};
-            const standardPills = FEE_SLOTS.map(slot => {
-                const rec = fees[slot.key] || {};
-                const isPaid = Boolean(rec.paid);
-                const hasReceipt = Boolean(rec.receiptUrl || rec.receiptPreview);
-                const isPending = Boolean(rec.pendingReceipt);
-
-                let cls = "bg-[#fdf2f4] hover:bg-[#fae4e8] text-slate-700 border-[#ebd3d7]";
-                if (isPaid) {
-                    cls = "bg-[#882d3c] text-white border-[#882d3c] shadow-sm";
-                }
-                if (isPending) {
-                    cls += " ring-2 ring-amber-400";
-                }
-
-                return `
-                    <button type="button" onclick="openFeeModal('${stu.id}', '${slot.key}')" class="px-2 py-1 rounded-full border text-[11px] font-bold transition inline-flex items-center gap-1 ${cls}" title="${slot.label}${isPaid ? ' - Selesai (RM' + (rec.amount || 0) + ')' : ' - Belum Bayar'}">
-                        <span>${slot.label}</span>
-                        ${hasReceipt ? `<i class="fa-solid fa-image text-[9px] ${isPaid ? 'text-emerald-200' : 'text-emerald-600'}"></i>` : ''}
-                        ${isPending ? `<span class="w-3.5 h-3.5 rounded-full bg-amber-400 text-amber-950 text-[9px] font-extrabold inline-flex items-center justify-center">!</span>` : ''}
-                    </button>
-                `;
-            }).join("");
-
-            const extraPills = (stu.extraFees || []).map((ex, idx) => {
-                const isPaid = Boolean(ex.paid);
-                const hasReceipt = Boolean(ex.receiptUrl || ex.receiptPreview);
-                const isPending = Boolean(ex.pendingReceipt);
-                return `
-                    <button type="button" onclick="openFeeModal('${stu.id}', 'EXTRA', ${idx})" class="px-2.5 py-1 rounded-full border text-[11px] font-bold transition inline-flex items-center gap-1 ${isPaid ? 'bg-[#047857] text-white border-[#047857]' : 'bg-[#ecfdf5] text-[#047857] border-[#a7f3d0]'} ${isPending ? 'ring-2 ring-amber-400' : ''}">
-                        <span>${escapeHtml(ex.label || 'Bayaran Lain')}</span>
-                        ${hasReceipt ? `<i class="fa-solid fa-image text-[9px]"></i>` : ''}
-                        ${isPending ? `<span class="w-3.5 h-3.5 rounded-full bg-amber-400 text-amber-950 text-[9px] font-extrabold inline-flex items-center justify-center">!</span>` : ''}
-                    </button>
-                `;
-            }).join("");
-
-            return `
-                <div class="flex flex-wrap gap-1.5">
-                    ${standardPills}
-                    ${extraPills}
-                    <button type="button" onclick="openFeeModal('${stu.id}', 'EXTRA', -1)" class="px-2.5 py-1 rounded-full bg-white hover:bg-[#fdf2f4] text-[#882d3c] border border-dashed border-[#882d3c] text-[11px] font-bold transition inline-flex items-center gap-1">
-                        <i class="fa-solid fa-plus text-[9px]"></i> Bayaran Lain
-                    </button>
+            mobileBox.innerHTML = filtered.map((stu, idx) => `
+                <div class="rounded-2xl bg-white border border-slate-200/80 p-3.5 shadow-burgundy space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="w-5 h-5 rounded-full bg-[#882d3c] text-white text-[11px] font-bold flex items-center justify-center">${idx + 1}</span>
+                                <span class="px-2 py-0.5 rounded-full bg-[#fdf2f4] text-[#882d3c] text-[11px] font-bold">${escapeHtml(stu.age)}</span>
+                                <span class="px-2 py-0.5 rounded-full bg-[#fbf0ee] text-[#61231f] text-[11px] font-bold">${escapeHtml(stu.package)}</span>
+                            </div>
+                            <h4 class="text-sm font-bold text-slate-900 mt-1">${escapeHtml(stu.name)}</h4>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="openStudentModal('${stu.id}')" class="p-2 rounded-full bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7]"><i class="fa-solid fa-pen text-xs"></i></button>
+                            <button onclick="confirmDeleteStudent('${stu.id}')" class="p-2 rounded-full bg-rose-50 text-rose-700 border border-rose-200"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                        </div>
+                    </div>
+                    <div>${buildTeacherParentPhonesHtml(stu)}</div>
+                    <div class="pt-1 border-t border-slate-100">${buildFeePills(stu)}</div>
                 </div>
-            `;
+            `).join("");
         }
 
         /* ============================================================================
            7. MODAL DAFTAR / SUNTING PELAJAR
            ============================================================================ */
-        function autoAdjustPackageByStage() {
-            const stageVal = document.getElementById("stuAge").value;
-            const pkgEl = document.getElementById("stuPackage");
-            if (stageVal === "Tadika Luar") {
-                pkgEl.value = "Transit Tadika Luar";
-            } else if (TRANSIT_STAGES.includes(stageVal)) {
-                pkgEl.value = "Transit Sahaja";
-            } else if (pkgEl.value === "Transit Sahaja" || pkgEl.value === "Transit Tadika Luar") {
-                pkgEl.value = "Tadika Sahaja";
-            }
-        }
-
-        function openStudentModal(studentId = null) {
+        function openStudentModal(studentId = "") {
             const branchSel = document.getElementById("stuBranch");
             branchSel.innerHTML = getBranchList().map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join("");
 
-            const siblingsSection = document.getElementById("siblingsSection");
-            const siblingsContainer = document.getElementById("siblingsListContainer");
-            const addSiblingBtn = document.getElementById("addSiblingRowBtn");
-            siblingsContainer.innerHTML = "";
-            siblingsSection.classList.add("hidden");
+            document.getElementById("siblingsListContainer").innerHTML = "";
+            document.getElementById("siblingsSection").classList.add("hidden");
 
             if (studentId) {
                 const stu = appState.students.find(s => s.id === studentId);
                 if (!stu) return;
-                if (addSiblingBtn) addSiblingBtn.classList.add("hidden");
                 document.getElementById("studentModalTitle").textContent = "Sunting Rekod Pelajar";
                 document.getElementById("editStudentId").value = stu.id;
-                branchSel.value = stu.branch;
+                document.getElementById("stuBranch").value = stu.branch;
                 document.getElementById("stuYear").value = stu.year;
                 document.getElementById("stuName").value = stu.name;
                 document.getElementById("stuAge").value = stu.age;
@@ -3236,10 +3091,10 @@
                 document.getElementById("stuMengajiPaid").checked = Boolean(stu.mengajiPaid);
                 document.getElementById("stuMengajiNote").value = stu.mengajiNote || "";
             } else {
-                if (addSiblingBtn) addSiblingBtn.classList.remove("hidden");
                 document.getElementById("studentModalTitle").textContent = "Daftar Pelajar Tadika & Transit";
                 document.getElementById("editStudentId").value = "";
-                branchSel.value = (appState.activeBranch !== "ALL" && appState.activeBranch !== "MENGAJI" && appState.activeBranch !== "KELAS_MENGAJI") ? appState.activeBranch : "Villa Putra";
+                const defaultBranch = getBranchList().some(b => b.id === appState.activeBranch) ? appState.activeBranch : "Villa Putra";
+                document.getElementById("stuBranch").value = defaultBranch;
                 document.getElementById("stuYear").value = appState.activeYear;
                 document.getElementById("stuName").value = "";
                 document.getElementById("stuAge").value = "5 Tahun";
@@ -3263,188 +3118,118 @@
             document.getElementById("studentModal").classList.add("hidden");
         }
 
-        function appendPendingReceiptToStudentRemark() {
-            const area = document.getElementById("stuRemark");
-            const tag = "Belum Keluar Resit";
-            if (!area.value.toLowerCase().includes(tag.toLowerCase())) {
-                area.value = area.value.trim() ? `${area.value.trim()} | ${tag}` : tag;
+        function autoAdjustPackageByStage() {
+            const stage = document.getElementById("stuAge").value;
+            const pkgSel = document.getElementById("stuPackage");
+            if (stage === "Tadika Luar") {
+                pkgSel.value = "Transit Tadika Luar";
+            } else if (TRANSIT_STAGES.includes(stage)) {
+                pkgSel.value = "Transit Sahaja";
             }
         }
 
         function addSiblingInputRow() {
-            const section = document.getElementById("siblingsSection");
+            document.getElementById("siblingsSection").classList.remove("hidden");
             const container = document.getElementById("siblingsListContainer");
-            section.classList.remove("hidden");
-
-            const rowIndex = container.children.length + 1;
-            const stageOptions = ALL_STAGES.map(st => `<option value="${st}" ${st === "4 Tahun" ? "selected" : ""}>${st}</option>`).join("");
-
-            const rowDiv = document.createElement("div");
-            rowDiv.className = "sibling-row rounded-2xl bg-white border border-[#ebd3d7] p-3 space-y-2 relative";
-            rowDiv.innerHTML = `
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-extrabold text-[#882d3c]">Adik-Beradik #${rowIndex}</span>
-                    <button type="button" onclick="removeSiblingInputRow(this)" class="text-rose-600 hover:text-rose-800 text-xs font-bold px-2 py-0.5 rounded-full bg-rose-50">
-                        <i class="fa-solid fa-xmark"></i> Buang
-                    </button>
-                </div>
-                <input type="text" required placeholder="Nama penuh adik-beradik..." class="sib-name w-full px-3.5 py-2 rounded-xl bg-[#fdf2f4] border border-[#ebd3d7] focus:border-[#882d3c] focus:bg-white focus:outline-none text-xs sm:text-sm font-semibold">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <select onchange="autoAdjustSiblingPackage(this)" class="sib-age w-full px-3 py-1.5 rounded-xl bg-[#fdf2f4] border border-[#ebd3d7] text-xs font-semibold">
-                        ${stageOptions}
-                    </select>
-                    <select class="sib-gender w-full px-3 py-1.5 rounded-xl bg-[#fdf2f4] border border-[#ebd3d7] text-xs font-semibold">
-                        <option value="Lelaki">Lelaki</option>
-                        <option value="Perempuan">Perempuan</option>
-                    </select>
-                    <select class="sib-package w-full px-3 py-1.5 rounded-xl bg-[#fdf2f4] border border-[#ebd3d7] text-xs font-semibold">
-                        <option value="Tadika Sahaja">Tadika Sahaja</option>
-                        <option value="Tadika & Transit">Tadika & Transit</option>
-                        <option value="Transit Sahaja">Transit Sahaja</option>
-                        <option value="Transit Tadika Luar">Transit Tadika Luar</option>
-                    </select>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <input type="text" placeholder="Nama Kelas / Sekolah (pilihan)" class="sib-class w-full px-3 py-1.5 rounded-xl bg-[#fdf2f4] border border-[#ebd3d7] text-xs font-semibold">
-                    <label class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#ecfdf5]/70 border border-[#a7f3d0] text-xs font-bold text-[#047857] cursor-pointer">
-                        <input type="checkbox" class="sib-mengaji w-3.5 h-3.5 accent-emerald-600 rounded">
-                        <span>Ambil Mengaji</span>
-                    </label>
-                </div>
+            const row = document.createElement("div");
+            row.className = "sibling-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2.5 rounded-xl border border-[#ebd3d7]";
+            row.innerHTML = `
+                <input type="text" placeholder="Nama adik-beradik..." class="sib-name sm:col-span-5 px-3 py-1.5 rounded-lg bg-[#fdf2f4] border border-[#ebd3d7] text-xs font-semibold">
+                <select class="sib-age sm:col-span-4 px-2 py-1.5 rounded-lg bg-[#fdf2f4] border border-[#ebd3d7] text-xs font-semibold">
+                    ${ALL_STAGES.map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join("")}
+                </select>
+                <select class="sib-gender sm:col-span-2 px-2 py-1.5 rounded-lg bg-[#fdf2f4] border border-[#ebd3d7] text-xs font-semibold">
+                    <option value="Lelaki">L</option>
+                    <option value="Perempuan">P</option>
+                </select>
+                <button type="button" onclick="this.parentElement.remove()" class="sm:col-span-1 text-rose-600 hover:text-rose-800 text-center"><i class="fa-solid fa-trash-can text-xs"></i></button>
             `;
-            container.appendChild(rowDiv);
+            container.appendChild(row);
         }
 
-        function removeSiblingInputRow(btn) {
-            const row = btn.closest(".sibling-row");
-            if (row) row.remove();
-            const container = document.getElementById("siblingsListContainer");
-            if (container.children.length === 0) {
-                document.getElementById("siblingsSection").classList.add("hidden");
-            }
-        }
-
-        function autoAdjustSiblingPackage(ageSelect) {
-            const row = ageSelect.closest(".sibling-row");
-            if (!row) return;
-            const pkgSel = row.querySelector(".sib-package");
-            if (ageSelect.value === "Tadika Luar") {
-                pkgSel.value = "Transit Tadika Luar";
-            } else if (TRANSIT_STAGES.includes(ageSelect.value)) {
-                pkgSel.value = "Transit Sahaja";
-            } else if (pkgSel.value === "Transit Sahaja" || pkgSel.value === "Transit Tadika Luar") {
-                pkgSel.value = "Tadika Sahaja";
+        function appendPendingReceiptToStudentRemark() {
+            const area = document.getElementById("stuRemark");
+            if (!area.value.toLowerCase().includes("belum keluar resit")) {
+                area.value = area.value.trim() ? `${area.value.trim()} (Belum Keluar Resit)` : "Belum Keluar Resit";
             }
         }
 
         function saveStudentForm(event) {
             event.preventDefault();
             const editId = document.getElementById("editStudentId").value;
-            const branchId = document.getElementById("stuBranch").value;
+            const branch = document.getElementById("stuBranch").value;
             const year = document.getElementById("stuYear").value;
             const name = document.getElementById("stuName").value.trim();
+            const age = document.getElementById("stuAge").value;
+            const className = document.getElementById("stuClassName").value.trim();
+            const gender = document.getElementById("stuGender").value;
+            const pkg = document.getElementById("stuPackage").value;
+            const status = document.getElementById("stuStatus").value;
+            const receiptNo = document.getElementById("stuReceiptNo").value.trim();
+            const motherPhone = document.getElementById("stuMotherPhone").value.trim();
+            const fatherPhone = document.getElementById("stuFatherPhone").value.trim();
+            const remark = document.getElementById("stuRemark").value.trim();
+            const takeMengaji = document.getElementById("stuTakeMengaji").checked;
+            const mengajiPaid = document.getElementById("stuMengajiPaid").checked;
+            const mengajiNote = document.getElementById("stuMengajiNote").value.trim();
 
             if (!name) return;
-
-            const studentPayload = {
-                branch: branchId,
-                branchDisplayName: getBranchDisplayName(branchId),
-                year: year,
-                name: name,
-                age: document.getElementById("stuAge").value,
-                className: document.getElementById("stuClassName").value.trim(),
-                gender: document.getElementById("stuGender").value,
-                package: document.getElementById("stuPackage").value,
-                status: document.getElementById("stuStatus").value,
-                receiptNo: document.getElementById("stuReceiptNo").value.trim(),
-                motherPhone: document.getElementById("stuMotherPhone").value.trim(),
-                fatherPhone: document.getElementById("stuFatherPhone").value.trim(),
-                remark: document.getElementById("stuRemark").value.trim(),
-                takeMengaji: document.getElementById("stuTakeMengaji").checked,
-                mengajiPaid: document.getElementById("stuMengajiPaid").checked,
-                mengajiNote: document.getElementById("stuMengajiNote").value.trim(),
-                updatedAt: new Date().toISOString()
-            };
 
             if (editId) {
                 const idx = appState.students.findIndex(s => s.id === editId);
                 if (idx !== -1) {
-                    appState.students[idx] = { ...appState.students[idx], ...studentPayload };
-                }
-                showToast("Rekod pelajar berjaya dikemas kini.", "success");
-            } else {
-                const siblingRows = Array.from(document.querySelectorAll("#siblingsListContainer .sibling-row"));
-                const siblingRecords = siblingRows.map((row, idx) => {
-                    const sibName = (row.querySelector(".sib-name").value || "").trim();
-                    if (!sibName) return null;
-                    return {
-                        id: "STU-" + (Date.now() + idx + 1) + "-" + Math.random().toString(36).substring(2, 6).toUpperCase(),
-                        branch: branchId,
-                        branchDisplayName: getBranchDisplayName(branchId),
-                        year: year,
-                        name: sibName,
-                        age: row.querySelector(".sib-age").value,
-                        className: (row.querySelector(".sib-class").value || "").trim(),
-                        gender: row.querySelector(".sib-gender").value,
-                        package: row.querySelector(".sib-package").value,
-                        status: studentPayload.status,
-                        receiptNo: studentPayload.receiptNo,
-                        motherPhone: studentPayload.motherPhone,
-                        fatherPhone: studentPayload.fatherPhone,
-                        remark: studentPayload.remark ? `${studentPayload.remark} (Adik-beradik: ${name})` : `Adik-beradik: ${name}`,
-                        takeMengaji: row.querySelector(".sib-mengaji").checked,
-                        mengajiPaid: false,
-                        mengajiNote: "",
-                        fees: {},
-                        extraFees: [],
+                    appState.students[idx] = {
+                        ...appState.students[idx],
+                        branch, branchDisplayName: getBranchDisplayName(branch), year, name, age, className, gender,
+                        package: pkg, status, receiptNo, motherPhone, fatherPhone, remark, takeMengaji, mengajiPaid, mengajiNote,
                         updatedAt: new Date().toISOString()
                     };
-                }).filter(Boolean);
-
-                const mainRemark = siblingRecords.length > 0
-                    ? (studentPayload.remark ? `${studentPayload.remark} (Adik-beradik: ${siblingRecords.map(s => s.name).join(", ")})` : `Adik-beradik: ${siblingRecords.map(s => s.name).join(", ")}`)
-                    : studentPayload.remark;
-
-                const newStudent = {
-                    id: "STU-" + Date.now() + "-" + Math.random().toString(36).substring(2, 6).toUpperCase(),
-                    ...studentPayload,
-                    remark: mainRemark,
-                    fees: {},
-                    extraFees: []
-                };
-
-                if (siblingRecords.length > 0) {
-                    appState.students.unshift(...siblingRecords.reverse());
                 }
-                appState.students.unshift(newStudent);
+                showToast(`Rekod "${name}" dikemas kini.`, "success");
+            } else {
+                const base = {
+                    branch, branchDisplayName: getBranchDisplayName(branch), year, className: "",
+                    status, receiptNo, motherPhone, fatherPhone, remark, takeMengaji, mengajiPaid, mengajiNote,
+                    fees: {}, extraFees: [], updatedAt: new Date().toISOString()
+                };
+                appState.students.unshift({
+                    ...base,
+                    id: "STU-" + Date.now() + "-" + Math.random().toString(36).substring(2, 6).toUpperCase(),
+                    name, age, className, gender, package: pkg
+                });
 
-                const totalAdded = 1 + siblingRecords.length;
-                showToast(
-                    totalAdded > 1
-                        ? `Berjaya mendaftarkan ${totalAdded} orang adik-beradik (${name} & ${siblingRecords.length} lagi).`
-                        : `Pelajar "${name}" berjaya didaftarkan.`,
-                    "success"
-                );
+                document.querySelectorAll("#siblingsListContainer .sibling-row").forEach((row, ri) => {
+                    const sibName = row.querySelector(".sib-name").value.trim();
+                    const sibAge = row.querySelector(".sib-age").value;
+                    const sibGender = row.querySelector(".sib-gender").value;
+                    if (sibName) {
+                        appState.students.unshift({
+                            ...base,
+                            id: `STU-SIB-${Date.now()}-${ri}`,
+                            name: sibName,
+                            age: sibAge,
+                            gender: sibGender,
+                            package: sibAge === "Tadika Luar" ? "Transit Tadika Luar" : (TRANSIT_STAGES.includes(sibAge) ? "Transit Sahaja" : pkg)
+                        });
+                    }
+                });
+                showToast(`Pelajar "${name}" berjaya didaftarkan.`, "success");
             }
 
             persistStudents();
             closeStudentModal();
-            appState.activeYear = year;
-            if (appState.activeBranch !== "ALL") {
-                appState.activeBranch = branchId;
-            }
             renderAll();
             syncWithGoogleSheets("push", true);
         }
 
-        function confirmDeleteStudent(studentId) {
-            const stu = appState.students.find(s => s.id === studentId);
+        function confirmDeleteStudent(id) {
+            const stu = appState.students.find(s => s.id === id);
             if (!stu) return;
             openCustomConfirm(
                 "Padam Rekod Pelajar?",
-                `Adakah anda pasti mahu memadam rekod "${stu.name}"? Tindakan ini tidak boleh dibatalkan.`,
+                `Adakah anda pasti mahu memadam rekod "${stu.name}"?`,
                 () => {
-                    appState.students = appState.students.filter(s => s.id !== studentId);
+                    appState.students = appState.students.filter(s => s.id !== id);
                     persistStudents();
                     renderAll();
                     showToast("Rekod pelajar telah dipadam.", "info");
@@ -3865,24 +3650,124 @@
                     const yr = appState.activeYear;
                     const samples = [
                         { branch: "Villa Putra", name: "Ahmad Rayyan bin Zulkifli", age: "5 Tahun", className: "5 Al-Farabi", gender: "Lelaki", package: "Tadika & Transit", status: "Pelajar Baru", receiptNo: "R-2701", motherPhone: "012-3456781", fatherPhone: "019-2233441", takeMengaji: true, mengajiPaid: true, mengajiNote: "Iqra 3 - Dah bayar", remark: "", fees: { daftar: { paid: true, amount: 450, date: `${yr}-01-03` }, jan: { paid: true, amount: 320, date: `${yr}-01-05` } }, extraFees: [] },
-                        { branch: "U19", name: "Nur Aisyah Humaira binti Hafiz", age: "6 Tahun", className: "6 Ibn Sina", gender: "Perempuan", package: "Tadika Sahaja", status: "Pelajar Lama", receiptNo: "R-2702", motherPhone: "013-7788992", fatherPhone: "017-6655442", takeMengaji: true, mengajiPaid: false, mengajiNote: "Al-Quran Juz 1", remark: "Belum Keluar Resit", fees: { daftar: { paid: true, amount: 450, pendingReceipt: true } }, extraFees: [] },
-                        { branch: "BRP", name: "Muhammad Umar Al-Fateh", age: "Tahun 2", className: "SK Bukit Rahman Putra", gender: "Lelaki", package: "Transit Sahaja", status: "Pelajar Baru", receiptNo: "R-2703", motherPhone: "011-23456789", fatherPhone: "016-9988773", takeMengaji: true, mengajiPaid: true, mengajiNote: "Iqra 4", remark: "Van sekolah jam 1.15 tgh", fees: { daftar: { paid: true, amount: 250 } }, extraFees: [] },
-                        { branch: "KM", name: "Siti Khadijah binti Rahman", age: "4 Tahun", className: "4 Al-Biruni", gender: "Perempuan", package: "Transit Tadika Luar", status: "Pelajar Baru", receiptNo: "R-2704", motherPhone: "014-5566774", fatherPhone: "018-4433224", takeMengaji: false, mengajiPaid: false, mengajiNote: "", remark: "", fees: { daftar: { paid: true, amount: 450 } }, extraFees: [] }
+                        { branch: "U19", name: "Nur Aisyah binti Mohd Faiz", age: "6 Tahun", className: "6 Al-Khawarizmi", gender: "Perempuan", package: "Tadika Sahaja", status: "Pelajar Lama", receiptNo: "R-2702", motherPhone: "013-9876542", fatherPhone: "017-5544332", takeMengaji: true, mengajiPaid: false, mengajiNote: "", remark: "", fees: { daftar: { paid: true, amount: 450, date: `${yr}-01-04` } }, extraFees: [] },
+                        { branch: "BRP", name: "Muhammad Adam bin Hakim", age: "Tahun 2", className: "SK BRP", gender: "Lelaki", package: "Transit Sahaja", status: "Pelajar Lama", receiptNo: "R-2703", motherPhone: "016-2233991", fatherPhone: "", takeMengaji: false, mengajiPaid: false, mengajiNote: "", remark: "Balik pukul 6 petang", fees: { daftar: { paid: true, amount: 250, date: `${yr}-01-02` } }, extraFees: [] }
                     ];
-
                     samples.forEach((s, i) => {
                         appState.students.unshift({
-                            id: `SAMPLE-${Date.now()}-${i}`,
+                            ...s,
+                            id: `STU-SAMPLE-${Date.now()}-${i}`,
                             branchDisplayName: getBranchDisplayName(s.branch),
                             year: yr,
-                            updatedAt: new Date().toISOString(),
-                            ...s
+                            updatedAt: new Date().toISOString()
                         });
                     });
                     persistStudents();
                     closeSettingsModal();
                     renderAll();
-                    showToast("4 rekod contoh berjaya dimuatkan.", "success");
+                    showToast("3 rekod contoh pelajar berjaya dimuatkan.", "success");
+                    syncWithGoogleSheets("push", true);
+                }
+            );
+        }
+
+        function openSambungModal(id = "") {
+            const branchSel = document.getElementById("sambungBranch");
+            const ageSel = document.getElementById("sambungAge");
+            if (branchSel) {
+                branchSel.innerHTML = getBranchList().map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join("");
+            }
+            if (ageSel) {
+                ageSel.innerHTML = ALL_STAGES.map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join("");
+            }
+
+            if (id) {
+                const item = appState.sambungList.find(s => s.id === id);
+                if (!item) return;
+                document.getElementById("sambungModalTitle").textContent = "Sunting Pelajar Sambung (Belum Bayar)";
+                document.getElementById("editSambungId").value = item.id;
+                document.getElementById("sambungBranch").value = item.branch;
+                document.getElementById("sambungAge").value = item.age;
+                document.getElementById("sambungName").value = item.name;
+                document.getElementById("sambungMotherPhone").value = item.motherPhone || "";
+                document.getElementById("sambungFatherPhone").value = item.fatherPhone || "";
+                document.getElementById("sambungNote").value = item.note || "";
+            } else {
+                document.getElementById("sambungModalTitle").textContent = "Tambah Pelajar Sambung (Belum Bayar)";
+                document.getElementById("editSambungId").value = "";
+                document.getElementById("sambungName").value = "";
+                document.getElementById("sambungMotherPhone").value = "";
+                document.getElementById("sambungFatherPhone").value = "";
+                document.getElementById("sambungNote").value = "";
+            }
+
+            document.getElementById("sambungModal").classList.remove("hidden");
+        }
+
+        function closeSambungModal() {
+            document.getElementById("sambungModal").classList.add("hidden");
+        }
+
+        function saveSambungForm(event) {
+            event.preventDefault();
+            const editId = document.getElementById("editSambungId").value;
+            const branch = document.getElementById("sambungBranch").value;
+            const age = document.getElementById("sambungAge").value;
+            const name = document.getElementById("sambungName").value.trim();
+            const motherPhone = document.getElementById("sambungMotherPhone").value.trim();
+            const fatherPhone = document.getElementById("sambungFatherPhone").value.trim();
+            const note = document.getElementById("sambungNote").value.trim();
+
+            if (!name) return;
+
+            if (editId) {
+                const idx = appState.sambungList.findIndex(s => s.id === editId);
+                if (idx !== -1) {
+                    appState.sambungList[idx] = {
+                        ...appState.sambungList[idx],
+                        branch,
+                        age,
+                        name,
+                        motherPhone,
+                        fatherPhone,
+                        note,
+                        updatedAt: new Date().toISOString()
+                    };
+                }
+                showToast(`Rekod sambung "${name}" dikemas kini.`, "success");
+            } else {
+                appState.sambungList.unshift({
+                    id: "SMB-" + Date.now() + "-" + Math.random().toString(36).substring(2, 6).toUpperCase(),
+                    year: appState.activeYear,
+                    branch,
+                    age,
+                    name,
+                    motherPhone,
+                    fatherPhone,
+                    note,
+                    updatedAt: new Date().toISOString()
+                });
+                showToast(`Nama "${name}" ditambah ke senarai Sambung Belum Bayar.`, "success");
+            }
+
+            persistSambung();
+            closeSambungModal();
+            renderAll();
+            syncWithGoogleSheets("push", true);
+        }
+
+        function confirmDeleteSambung(id) {
+            const item = appState.sambungList.find(s => s.id === id);
+            if (!item) return;
+            openCustomConfirm(
+                "Padam Nama Pelajar Sambung?",
+                `Adakah anda pasti mahu memadam "${item.name}" daripada senarai menunggu?`,
+                () => {
+                    appState.sambungList = appState.sambungList.filter(s => s.id !== id);
+                    persistSambung();
+                    renderAll();
+                    showToast("Rekod pelajar sambung telah dipadam.", "info");
+                    syncWithGoogleSheets("push", true);
                 }
             );
         }
@@ -3935,6 +3820,10 @@
                     const res = await fetch(`${appState.gasUrl}?action=getAllData`);
                     const data = await res.json();
                     if (data && data.status === "success" && Array.isArray(data.students)) {
+                        if (Array.isArray(data.sambungList) && data.sambungList.length > 0) {
+                            appState.sambungList = mergeStudentsSmart(appState.sambungList, data.sambungList);
+                            persistSambung();
+                        }
                         if (data.students.length === 0 && appState.students.length > 0) {
                             await syncWithGoogleSheets("push", true);
                         } else if (data.students.length > 0) {
@@ -3968,7 +3857,8 @@
                         body: JSON.stringify({
                             action: "syncAll",
                             kmBranchName: appState.kmBranchName,
-                            students: cleanPayloadStudents
+                            students: cleanPayloadStudents,
+                            sambungList: appState.sambungList
                         })
                     });
                     const data = await res.json();
