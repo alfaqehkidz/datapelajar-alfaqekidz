@@ -629,6 +629,79 @@
             </div>
         </section>
 
+        <!-- ==================== PAPARAN 3B: PELAJAR SAMBUNG (BELUM BAYAR) ==================== -->
+        <section id="sambungUnpaidView" class="hidden space-y-4">
+            <div class="rounded-2xl bg-white border border-amber-200/90 p-4 sm:p-5 shadow-burgundy flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="space-y-1">
+                    <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold">
+                        <i class="fa-solid fa-hourglass-half"></i>
+                        <span>Senarai Menunggu • Nak Sambung Tapi Belum Bayar</span>
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-bold text-[#5c1824]">
+                        Pelajar Sambung (Belum Bayar) — Sesi <span id="sambungYearLabel">2027</span>
+                    </h2>
+                    <p class="text-xs text-slate-600 font-semibold">
+                        Rekod nama pelajar sedia ada yang bercadang untuk menyambung sesi tetapi masih belum membuat bayaran pendaftaran.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <span id="sambungCountBadge" class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold">
+                        0 Pelajar
+                    </span>
+                    <button onclick="openSambungModal()" class="px-4 py-2 rounded-full bg-burgundy-gradient text-white text-xs font-bold shadow-burgundy transition flex items-center gap-1.5 active:scale-95">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span>Tambah Nama Sambung</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bar Carian & Penapis Cawangan -->
+            <div class="rounded-2xl bg-white border border-slate-200/80 p-3.5 shadow-burgundy grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="relative sm:col-span-2">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-700 text-xs"></i>
+                    <input type="text" id="sambungSearchInput" oninput="renderSambungUnpaidView()" placeholder="Cari nama pelajar, no. tel ibu/ayah atau catatan..." class="w-full pl-9 pr-4 py-2 rounded-full bg-amber-50/60 border border-amber-200 focus:border-amber-500 focus:bg-white focus:outline-none text-xs font-semibold">
+                </div>
+                <select id="sambungBranchFilter" onchange="renderSambungUnpaidView()" class="w-full px-3.5 py-2 rounded-full bg-amber-50/60 border border-amber-200 focus:border-amber-500 focus:outline-none text-xs font-bold text-amber-900">
+                    <!-- Dijana dinamik oleh JS -->
+                </select>
+            </div>
+
+            <!-- Jadual Desktop -->
+            <div class="hidden md:block rounded-2xl bg-white border border-amber-200 shadow-burgundy overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-amber-50 text-amber-900 text-xs font-bold uppercase tracking-wider border-b border-amber-200">
+                                <th class="py-3 px-4 w-12 text-center">Bil</th>
+                                <th class="py-3 px-4">Nama Penuh Pelajar</th>
+                                <th class="py-3 px-3 text-center">Cawangan / Tahap</th>
+                                <th class="py-3 px-4">No. Tel Ibu / Ayah</th>
+                                <th class="py-3 px-4">Catatan / Tarikh Janji Bayar</th>
+                                <th class="py-3 px-4 text-right w-36">Tindakan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sambungDesktopBody" class="divide-y divide-amber-100 text-sm">
+                            <!-- Dijana oleh JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Kad Mudah Alih -->
+            <div id="sambungMobileContainer" class="md:hidden space-y-2.5">
+                <!-- Dijana oleh JS -->
+            </div>
+
+            <div id="sambungEmptyState" class="hidden rounded-2xl bg-white border border-amber-200 p-8 text-center text-xs font-semibold text-amber-900 shadow-burgundy space-y-2">
+                <i class="fa-solid fa-clipboard-list text-2xl text-amber-400"></i>
+                <p>Belum ada nama pelajar sambung (belum bayar) bagi sesi & carian ini.</p>
+                <button onclick="openSambungModal()" class="px-4 py-2 rounded-full bg-burgundy-gradient text-white text-xs font-bold shadow-burgundy mt-1">
+                    <i class="fa-solid fa-plus mr-1"></i> Isi Nama Pertama
+                </button>
+            </div>
+        </section>
+
         <!-- ==================== PAPARAN 4: SENARAI PELAJAR CAWANGAN (ADMIN) ==================== -->
         <section id="branchView" class="hidden space-y-4">
             <div class="rounded-2xl bg-white border border-slate-200/80 p-4 sm:p-5 shadow-burgundy flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -1263,6 +1336,58 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL 8: TAMBAH / SUNTING PELAJAR SAMBUNG (BELUM BAYAR) ==================== -->
+    <div id="sambungModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border border-amber-200 shadow-burgundy-lg w-full max-w-md overflow-hidden animate-modal">
+            <div class="bg-burgundy-gradient text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-hourglass-half"></i>
+                    <h3 id="sambungModalTitle" class="text-base font-bold">Tambah Pelajar Sambung (Belum Bayar)</h3>
+                </div>
+                <button onclick="closeSambungModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="saveSambungForm(event)" class="p-6 space-y-3.5">
+                <input type="hidden" id="editSambungId">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-[#5c1824] mb-1">Cawangan *</label>
+                        <select id="sambungBranch" required class="w-full px-3.5 py-2 rounded-2xl bg-[#fdf2f4] border border-[#ebd3d7] text-xs sm:text-sm font-semibold"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#5c1824] mb-1">Tahap / Umur *</label>
+                        <select id="sambungAge" required class="w-full px-3.5 py-2 rounded-2xl bg-[#fdf2f4] border border-[#ebd3d7] text-xs sm:text-sm font-semibold"></select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[#5c1824] mb-1">Nama Penuh Pelajar *</label>
+                    <input type="text" id="sambungName" required placeholder="Masukkan nama penuh pelajar..." class="w-full px-4 py-2.5 rounded-2xl bg-[#fdf2f4] border border-[#ebd3d7] focus:border-[#882d3c] focus:bg-white focus:outline-none text-sm font-semibold">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-[#5c1824] mb-1">No. Tel Ibu</label>
+                        <input type="tel" id="sambungMotherPhone" placeholder="012-xxxxxxx" class="w-full px-3.5 py-2 rounded-2xl bg-[#fdf2f4] border border-[#ebd3d7] text-xs sm:text-sm font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#5c1824] mb-1">No. Tel Ayah</label>
+                        <input type="tel" id="sambungFatherPhone" placeholder="019-xxxxxxx" class="w-full px-3.5 py-2 rounded-2xl bg-[#fdf2f4] border border-[#ebd3d7] text-xs sm:text-sm font-semibold">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[#5c1824] mb-1">Catatan / Tarikh Janji Bayar</label>
+                    <textarea id="sambungNote" rows="2" placeholder="Contoh: Tunggu gaji hujung bulan / Nak sambung Tadika & Transit..." class="w-full px-4 py-2 rounded-2xl bg-[#fdf2f4] border border-[#ebd3d7] focus:border-[#882d3c] focus:bg-white focus:outline-none text-xs sm:text-sm font-medium"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeSambungModal()" class="px-4 py-2 rounded-full bg-[#fdf2f4] text-[#882d3c] text-xs font-bold">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-full bg-burgundy-gradient text-white text-xs font-bold shadow-burgundy">
+                        <i class="fa-solid fa-check mr-1"></i> Simpan Nama
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- ==================== TOAST PEMBERITAHUAN ==================== -->
     <div id="toastContainer" class="fixed bottom-5 right-5 z-[80] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
@@ -1329,12 +1454,14 @@
 
         const STORAGE_KEYS = {
             STUDENTS: "alfaqeh_tadika_students_v1",
+            SAMBUNG: "alfaqeh_tadika_sambung_v1",
             KM_NAME: "alfaqeh_tadika_km_name_v1",
             GAS_URL: "alfaqeh_tadika_gas_url_v1"
         };
 
         let appState = {
             students: [],
+            sambungList: [],
             kmBranchName: "KM",
             gasUrl: DEFAULT_GAS_URL,
             isAdminUnlocked: false,
@@ -1396,6 +1523,24 @@
             } else {
                 appState.students = [];
             }
+
+            const savedSambung = safeStorage.getItem(STORAGE_KEYS.SAMBUNG);
+            if (savedSambung) {
+                try {
+                    const parsedSambung = JSON.parse(savedSambung);
+                    if (Array.isArray(parsedSambung)) {
+                        appState.sambungList = parsedSambung;
+                    }
+                } catch (e) {
+                    appState.sambungList = [];
+                }
+            } else {
+                appState.sambungList = [];
+            }
+        }
+
+        function persistSambung() {
+            safeStorage.setItem(STORAGE_KEYS.SAMBUNG, JSON.stringify(appState.sambungList));
         }
 
         function persistStudents() {
@@ -1513,15 +1658,17 @@
             const yearStudents = appState.students.filter(s => s.year === appState.activeYear);
             const allCount = yearStudents.length;
             const mengajiCount = yearStudents.filter(s => Boolean(s.takeMengaji)).length;
+            const sambungCount = appState.sambungList.filter(s => s.year === appState.activeYear).length;
 
-            // Dropdown Bahagian Guru & Mengaji
-            const isTeacherOrMengaji = appState.activeBranch === "MENGAJI" || appState.activeBranch === "KELAS_MENGAJI";
+            // Dropdown Bahagian Guru, Mengaji & Sambung (Belum Bayar)
+            const isTeacherOrMengaji = appState.activeBranch === "MENGAJI" || appState.activeBranch === "KELAS_MENGAJI" || appState.activeBranch === "SAMBUNG_UNPAID";
             let branchHtml = `
                 <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition shrink-0 ${isTeacherOrMengaji ? 'bg-burgundy-gradient text-white shadow-burgundy' : 'bg-[#fdf2f4] text-[#5c1824] border border-[#ebd3d7]'}">
-                    <i class="fa-solid ${appState.activeBranch === 'KELAS_MENGAJI' ? 'fa-book-quran' : 'fa-chalkboard-user'}"></i>
+                    <i class="fa-solid ${appState.activeBranch === 'KELAS_MENGAJI' ? 'fa-book-quran' : (appState.activeBranch === 'SAMBUNG_UNPAID' ? 'fa-hourglass-half' : 'fa-chalkboard-user')}"></i>
                     <select onchange="selectBranch(this.value)" class="bg-transparent font-bold focus:outline-none cursor-pointer pr-1 ${isTeacherOrMengaji ? 'text-white' : 'text-[#5c1824]'}">
                         <option value="MENGAJI" class="text-slate-900" ${appState.activeBranch === 'MENGAJI' ? 'selected' : ''}>Bahagian Guru (${allCount})</option>
                         <option value="KELAS_MENGAJI" class="text-slate-900" ${appState.activeBranch === 'KELAS_MENGAJI' ? 'selected' : ''}>Mengaji (${mengajiCount})</option>
+                        <option value="SAMBUNG_UNPAID" class="text-slate-900" ${appState.activeBranch === 'SAMBUNG_UNPAID' ? 'selected' : ''}>Sambung Belum Bayar (${sambungCount})</option>
                     </select>
                 </div>
             `;
@@ -1564,7 +1711,7 @@
         }
 
         function selectBranch(branchId) {
-            if (branchId !== "MENGAJI" && branchId !== "KELAS_MENGAJI" && !appState.isAdminUnlocked) {
+            if (branchId !== "MENGAJI" && branchId !== "KELAS_MENGAJI" && branchId !== "SAMBUNG_UNPAID" && !appState.isAdminUnlocked) {
                 appState.pendingTargetBranch = branchId;
                 openAdminAuthModal();
                 return;
@@ -1580,7 +1727,7 @@
         }
 
         function renderAll() {
-            if (appState.activeBranch !== "MENGAJI" && appState.activeBranch !== "KELAS_MENGAJI" && !appState.isAdminUnlocked) {
+            if (appState.activeBranch !== "MENGAJI" && appState.activeBranch !== "KELAS_MENGAJI" && appState.activeBranch !== "SAMBUNG_UNPAID" && !appState.isAdminUnlocked) {
                 appState.activeBranch = "MENGAJI";
             }
 
@@ -1590,11 +1737,13 @@
             const branchView = document.getElementById("branchView");
             const mengajiView = document.getElementById("teacherMengajiView");
             const kelasMengajiView = document.getElementById("kelasMengajiView");
+            const sambungView = document.getElementById("sambungUnpaidView");
 
             if (dashView) dashView.classList.add("hidden");
             if (branchView) branchView.classList.add("hidden");
             if (mengajiView) mengajiView.classList.add("hidden");
             if (kelasMengajiView) kelasMengajiView.classList.add("hidden");
+            if (sambungView) sambungView.classList.add("hidden");
 
             if (appState.activeBranch === "MENGAJI") {
                 if (mengajiView) mengajiView.classList.remove("hidden");
@@ -1602,6 +1751,9 @@
             } else if (appState.activeBranch === "KELAS_MENGAJI") {
                 if (kelasMengajiView) kelasMengajiView.classList.remove("hidden");
                 renderKelasMengajiView();
+            } else if (appState.activeBranch === "SAMBUNG_UNPAID") {
+                if (sambungView) sambungView.classList.remove("hidden");
+                renderSambungUnpaidView();
             } else if (appState.activeBranch === "ALL") {
                 if (dashView) dashView.classList.remove("hidden");
                 renderDashboard();
@@ -2242,6 +2394,198 @@
             renderAll();
             showToast(`Pelajar mengaji "${name}" berjaya ditambah.`, "success");
             syncWithGoogleSheets("push", true);
+        }
+
+        /* ============================================================================
+           4C. PENGURUSAN PELAJAR SAMBUNG (BELUM BAYAR)
+           ============================================================================ */
+        function renderSambungUnpaidView() {
+            const yr = appState.activeYear;
+            const yearLbl = document.getElementById("sambungYearLabel");
+            if (yearLbl) yearLbl.textContent = yr;
+
+            const yearList = appState.sambungList.filter(s => s.year === yr);
+            const branchSel = document.getElementById("sambungBranchFilter");
+            if (branchSel) {
+                const currentVal = branchSel.value || "ALL";
+                branchSel.innerHTML = `<option value="ALL">Semua Cawangan (${yearList.length})</option>` +
+                    getBranchList().map(b => {
+                        const cnt = yearList.filter(s => s.branch === b.id).length;
+                        return `<option value="${b.id}">${escapeHtml(b.name)} (${cnt})</option>`;
+                    }).join("");
+                branchSel.value = currentVal;
+            }
+
+            const selectedBranch = branchSel ? branchSel.value : "ALL";
+            const q = (document.getElementById("sambungSearchInput").value || "").trim().toLowerCase();
+
+            const filtered = yearList.filter(item => {
+                if (selectedBranch !== "ALL" && item.branch !== selectedBranch) return false;
+                if (q) {
+                    const hay = [
+                        item.name,
+                        item.age,
+                        item.motherPhone,
+                        item.fatherPhone,
+                        item.note,
+                        getBranchDisplayName(item.branch)
+                    ].join(" ").toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            document.getElementById("sambungCountBadge").textContent = `${filtered.length} Pelajar`;
+            const tbody = document.getElementById("sambungDesktopBody");
+            const mobileBox = document.getElementById("sambungMobileContainer");
+            const emptyState = document.getElementById("sambungEmptyState");
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = "";
+                mobileBox.innerHTML = "";
+                emptyState.classList.remove("hidden");
+                return;
+            }
+            emptyState.classList.add("hidden");
+
+            tbody.innerHTML = filtered.map((item, idx) => `
+                <tr class="hover:bg-amber-50/40 transition">
+                    <td class="py-3 px-4 text-center font-bold text-amber-800">${idx + 1}</td>
+                    <td class="py-3 px-4">
+                        <div class="font-bold text-slate-900">${escapeHtml(item.name)}</div>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200 text-[10px] font-bold mt-0.5">
+                            <i class="fa-solid fa-hourglass-half"></i> Belum Bayar • Nak Sambung
+                        </span>
+                    </td>
+                    <td class="py-3 px-3 text-center space-y-1">
+                        <span class="px-2.5 py-0.5 rounded-full bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7] text-xs font-bold block">${escapeHtml(item.age)}</span>
+                        <span class="text-[11px] font-bold text-[#5c1824] block">${escapeHtml(getBranchDisplayName(item.branch))}</span>
+                    </td>
+                    <td class="py-3 px-4">
+                        ${buildTeacherParentPhonesHtml(item)}
+                    </td>
+                    <td class="py-3 px-4 text-xs text-slate-700 font-medium">
+                        ${item.note ? escapeHtml(item.note) : '<span class="text-slate-400 italic">Tiada catatan</span>'}
+                    </td>
+                    <td class="py-3 px-4 text-right">
+                        <div class="inline-flex items-center gap-1.5">
+                            <button onclick="openSambungModal('${item.id}')" class="w-8 h-8 rounded-full bg-[#fdf2f4] hover:bg-[#fae4e8] text-[#882d3c] border border-[#ebd3d7] flex items-center justify-center transition" title="Sunting">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+                            <button onclick="confirmDeleteSambung('${item.id}')" class="w-8 h-8 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 flex items-center justify-center transition" title="Padam">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join("");
+
+            mobileBox.innerHTML = filtered.map((item, idx) => `
+                <div class="rounded-2xl bg-white border border-amber-200 p-3.5 shadow-burgundy space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="w-5 h-5 rounded-full bg-amber-600 text-white text-[11px] font-bold flex items-center justify-center">${idx + 1}</span>
+                                <span class="px-2 py-0.5 rounded-full bg-[#fdf2f4] text-[#882d3c] text-[11px] font-bold">${escapeHtml(item.age)}</span>
+                                <span class="px-2 py-0.5 rounded-full bg-[#f9eaed] text-[#5c1824] text-[11px] font-bold">${escapeHtml(getBranchDisplayName(item.branch))}</span>
+                            </div>
+                            <h4 class="text-sm font-bold text-slate-900 mt-1">${escapeHtml(item.name)}</h4>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="openSambungModal('${item.id}')" class="p-2 rounded-full bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7]"><i class="fa-solid fa-pen text-xs"></i></button>
+                            <button onclick="confirmDeleteSambung('${item.id}')" class="p-2 rounded-full bg-rose-50 text-rose-700 border border-rose-200"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                        </div>
+                    </div>
+                    <div>${buildTeacherParentPhonesHtml(item)}</div>
+                    ${item.note ? `<p class="text-xs text-amber-900 bg-amber-50 px-2.5 py-1.5 rounded-xl border border-amber-200">${escapeHtml(item.note)}</p>` : ''}
+                </div>
+            `).join("");
+        }
+
+        function openSambungModal(editId = null) {
+            const branchSel = document.getElementById("sambungBranch");
+            branchSel.innerHTML = getBranchList().map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join("");
+
+            const ageSel = document.getElementById("sambungAge");
+            ageSel.innerHTML = ALL_STAGES.map(st => `<option value="${st}">${escapeHtml(st)}</option>`).join("");
+
+            if (editId) {
+                const item = appState.sambungList.find(s => s.id === editId);
+                if (!item) return;
+                document.getElementById("sambungModalTitle").textContent = "Sunting Pelajar Sambung (Belum Bayar)";
+                document.getElementById("editSambungId").value = item.id;
+                branchSel.value = item.branch;
+                ageSel.value = item.age;
+                document.getElementById("sambungName").value = item.name;
+                document.getElementById("sambungMotherPhone").value = item.motherPhone || "";
+                document.getElementById("sambungFatherPhone").value = item.fatherPhone || "";
+                document.getElementById("sambungNote").value = item.note || "";
+            } else {
+                document.getElementById("sambungModalTitle").textContent = "Tambah Pelajar Sambung (Belum Bayar)";
+                document.getElementById("editSambungId").value = "";
+                branchSel.value = "Villa Putra";
+                ageSel.value = "5 Tahun";
+                document.getElementById("sambungName").value = "";
+                document.getElementById("sambungMotherPhone").value = "";
+                document.getElementById("sambungFatherPhone").value = "";
+                document.getElementById("sambungNote").value = "";
+            }
+            document.getElementById("sambungModal").classList.remove("hidden");
+        }
+
+        function closeSambungModal() {
+            document.getElementById("sambungModal").classList.add("hidden");
+        }
+
+        function saveSambungForm(event) {
+            event.preventDefault();
+            const editId = document.getElementById("editSambungId").value;
+            const name = document.getElementById("sambungName").value.trim();
+            if (!name) return;
+
+            const payload = {
+                branch: document.getElementById("sambungBranch").value,
+                age: document.getElementById("sambungAge").value,
+                year: appState.activeYear,
+                name: name,
+                motherPhone: document.getElementById("sambungMotherPhone").value.trim(),
+                fatherPhone: document.getElementById("sambungFatherPhone").value.trim(),
+                note: document.getElementById("sambungNote").value.trim(),
+                updatedAt: new Date().toISOString()
+            };
+
+            if (editId) {
+                const idx = appState.sambungList.findIndex(s => s.id === editId);
+                if (idx !== -1) {
+                    appState.sambungList[idx] = { ...appState.sambungList[idx], ...payload };
+                }
+                showToast("Rekod pelajar sambung dikemas kini.", "success");
+            } else {
+                appState.sambungList.unshift({
+                    id: "SMB-" + Date.now() + "-" + Math.random().toString(36).substring(2, 6).toUpperCase(),
+                    ...payload
+                });
+                showToast(`"${name}" ditambah ke senarai Sambung (Belum Bayar).`, "success");
+            }
+
+            persistSambung();
+            closeSambungModal();
+            renderAll();
+        }
+
+        function confirmDeleteSambung(id) {
+            const item = appState.sambungList.find(s => s.id === id);
+            if (!item) return;
+            openCustomConfirm(
+                "Padam Nama Pelajar Sambung?",
+                `Adakah anda pasti mahu memadam "${item.name}" daripada senarai menunggu?`,
+                () => {
+                    appState.sambungList = appState.sambungList.filter(s => s.id !== id);
+                    persistSambung();
+                    renderAll();
+                    showToast("Rekod pelajar sambung telah dipadam.", "info");
+                }
+            );
         }
 
         /* ============================================================================
