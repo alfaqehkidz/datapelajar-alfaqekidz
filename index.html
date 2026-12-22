@@ -477,10 +477,13 @@
                             <option value="4 Tahun">4 Tahun</option>
                             <option value="5 Tahun">5 Tahun</option>
                             <option value="6 Tahun">6 Tahun</option>
+                        </optgroup>
                         <optgroup label="Pra / KEMAS / PPKI / Tadika Luar / Sekolah">
                             <option value="Tadika Luar">Tadika Luar</option>
-                            <option value="Pra Sekolah">Pra Sekolah</option>
-                            <option value="KEMAS">KEMAS</option>
+                            <option value="Pra Sekolah (5 Tahun)">Pra Sekolah (5 Tahun)</option>
+                            <option value="Pra Sekolah (6 Tahun)">Pra Sekolah (6 Tahun)</option>
+                            <option value="KEMAS (5 Tahun)">KEMAS (5 Tahun)</option>
+                            <option value="KEMAS (6 Tahun)">KEMAS (6 Tahun)</option>
                             <option value="PPKI">PPKI</option>
                             <option value="Tahun 1">Tahun 1</option>
                             <option value="Tahun 2">Tahun 2</option>
@@ -798,10 +801,13 @@
                                 <option value="4 Tahun">4 Tahun</option>
                                 <option value="5 Tahun" selected>5 Tahun</option>
                                 <option value="6 Tahun">6 Tahun</option>
+                            </optgroup>
                             <optgroup label="Transit (Pra / KEMAS / PPKI / Tadika Luar / Sekolah)">
                                 <option value="Tadika Luar">Tadika Luar</option>
-                                <option value="Pra Sekolah">Pra Sekolah</option>
-                                <option value="KEMAS">KEMAS</option>
+                                <option value="Pra Sekolah (5 Tahun)">Pra Sekolah (5 Tahun)</option>
+                                <option value="Pra Sekolah (6 Tahun)">Pra Sekolah (6 Tahun)</option>
+                                <option value="KEMAS (5 Tahun)">KEMAS (5 Tahun)</option>
+                                <option value="KEMAS (6 Tahun)">KEMAS (6 Tahun)</option>
                                 <option value="PPKI">PPKI</option>
                                 <option value="Tahun 1">Tahun 1</option>
                                 <option value="Tahun 2">Tahun 2</option>
@@ -1264,7 +1270,10 @@
         const YEARS = ["2027", "2028", "2029", "2030"];
         const TADIKA_AGE_GROUPS = ["3 Tahun", "4 Tahun", "5 Tahun", "6 Tahun"];
         const TRANSIT_STAGES = [
-            "Tadika Luar", "Pra Sekolah", "KEMAS", "PPKI",
+            "Tadika Luar",
+            "Pra Sekolah (5 Tahun)", "Pra Sekolah (6 Tahun)",
+            "KEMAS (5 Tahun)", "KEMAS (6 Tahun)",
+            "PPKI",
             "Tahun 1", "Tahun 2", "Tahun 3", "Tahun 4", "Tahun 5", "Tahun 6",
             "Sek Men"
         ];
@@ -1704,8 +1713,10 @@
                     { stage: "5 Tahun", short: "5 Thn", bg: "bg-[#f7e8ef] border-[#e2bdd0] text-[#571835]" },
                     { stage: "6 Tahun", short: "6 Thn", bg: "bg-[#fbf0ee] border-[#ebd0cb] text-[#61231f]" },
                     { stage: "Tadika Luar", short: "Tadika Luar", bg: "bg-rose-50 border-rose-200 text-rose-900" },
-                    { stage: "Pra Sekolah", short: "Pra", bg: "bg-[#ecfdf5] border-[#a7f3d0] text-[#047857]" },
-                    { stage: "KEMAS", short: "KEMAS", bg: "bg-[#ecfdf5] border-[#a7f3d0] text-[#047857]" },
+                    { stage: "Pra Sekolah (5 Tahun)", short: "Pra 5 Thn", bg: "bg-[#ecfdf5] border-[#a7f3d0] text-[#047857]" },
+                    { stage: "Pra Sekolah (6 Tahun)", short: "Pra 6 Thn", bg: "bg-[#ecfdf5] border-[#a7f3d0] text-[#047857]" },
+                    { stage: "KEMAS (5 Tahun)", short: "KEMAS 5 Thn", bg: "bg-[#ecfdf5] border-[#a7f3d0] text-[#047857]" },
+                    { stage: "KEMAS (6 Tahun)", short: "KEMAS 6 Thn", bg: "bg-[#ecfdf5] border-[#a7f3d0] text-[#047857]" },
                     { stage: "PPKI", short: "PPKI", bg: "bg-[#ecfdf5] border-[#a7f3d0] text-[#047857]" },
                     { stage: "Tahun 1", short: "Thn 1", bg: "bg-sky-50 border-sky-200 text-sky-900" },
                     { stage: "Tahun 2", short: "Thn 2", bg: "bg-sky-50 border-sky-200 text-sky-900" },
@@ -1744,7 +1755,13 @@
                     { val: "ALL", label: "Semua", count: yearStudents.length },
                     ...ALL_STAGES.map(st => ({
                         val: st,
-                        label: st.replace("Tahun ", "Thn ").replace("Pra Sekolah", "Pra").replace("Tadika Luar", "Tdk Luar"),
+                        label: st
+                            .replace("Tahun ", "Thn ")
+                            .replace("Pra Sekolah (5 Tahun)", "Pra 5 Thn")
+                            .replace("Pra Sekolah (6 Tahun)", "Pra 6 Thn")
+                            .replace("KEMAS (5 Tahun)", "KEMAS 5 Thn")
+                            .replace("KEMAS (6 Tahun)", "KEMAS 6 Thn")
+                            .replace("Tadika Luar", "Tdk Luar"),
                         count: yearStudents.filter(s => s.age === st).length
                     }))
                 ];
@@ -2107,8 +2124,10 @@
                     { label: "5 Thn", stage: "5 Tahun" },
                     { label: "6 Thn", stage: "6 Tahun" },
                     { label: "Tdk Luar", stage: "Tadika Luar" },
-                    { label: "Pra", stage: "Pra Sekolah" },
-                    { label: "KEMAS", stage: "KEMAS" },
+                    { label: "Pra 5", stage: "Pra Sekolah (5 Tahun)" },
+                    { label: "Pra 6", stage: "Pra Sekolah (6 Tahun)" },
+                    { label: "KMS 5", stage: "KEMAS (5 Tahun)" },
+                    { label: "KMS 6", stage: "KEMAS (6 Tahun)" },
                     { label: "PPKI", stage: "PPKI" },
                     { label: "Thn 1", stage: "Tahun 1" },
                     { label: "Thn 2", stage: "Tahun 2" },
