@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ms">
 <head>
@@ -699,6 +700,79 @@
                 <button onclick="openSambungModal()" class="px-4 py-2 rounded-full bg-burgundy-gradient text-white text-xs font-bold shadow-burgundy mt-1">
                     <i class="fa-solid fa-plus mr-1"></i> Isi Nama Pertama
                 </button>
+            </div>
+        </section>
+
+        <!-- ==================== PAPARAN 3C: SEMAKAN CHECKLIST PELAJAR (ADMIN SAHAJA) ==================== -->
+        <section id="adminChecklistView" class="hidden space-y-4">
+            <div class="rounded-2xl bg-white border border-[#ebd3d7] p-4 sm:p-5 shadow-burgundy flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="space-y-1">
+                    <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7] text-[11px] font-bold">
+                        <i class="fa-solid fa-list-check"></i>
+                        <span>Mod Admin • Semakan Checklist Setiap Pelajar</span>
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-bold text-[#5c1824]">
+                        Semakan Checklist Pelajar — Sesi <span id="checklistYearLabel">2027</span>
+                    </h2>
+                    <p class="text-xs text-slate-600 font-semibold">
+                        Tandakan item yang telah selesai bagi setiap pelajar (auto-simpan & segerak bersama Google Sheets).
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button onclick="openChecklistConfigModal()" class="px-3.5 py-1.5 rounded-full bg-burgundy-gradient text-white text-xs font-bold shadow-burgundy transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>Urus Item Checklist</span>
+                    </button>
+                    <span id="checklistCountBadge" class="px-3 py-1 rounded-full bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7] text-xs font-extrabold">
+                        0 Pelajar
+                    </span>
+                    <span id="checklistCompleteBadge" class="px-3 py-1 rounded-full bg-[#ecfdf5] text-[#047857] border border-[#a7f3d0] text-xs font-extrabold">
+                        0 Lengkap
+                    </span>
+                </div>
+            </div>
+
+            <!-- Bar Carian & Penapis -->
+            <div class="rounded-2xl bg-white border border-slate-200/80 p-3.5 shadow-burgundy grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-[#882d3c]/70 text-xs"></i>
+                    <input type="text" id="checklistSearchInput" oninput="renderAdminChecklistView()" placeholder="Cari nama pelajar, kelas atau catatan..." class="w-full pl-9 pr-4 py-2 rounded-full bg-[#fdf2f4] border border-[#ebd3d7] focus:border-[#882d3c] focus:bg-white focus:outline-none text-xs font-semibold">
+                </div>
+                <select id="checklistBranchFilter" onchange="renderAdminChecklistView()" class="w-full px-3.5 py-2 rounded-full bg-[#fdf2f4] border border-[#ebd3d7] focus:border-[#882d3c] focus:outline-none text-xs font-bold text-[#5c1824]">
+                    <!-- Dijana dinamik oleh JS -->
+                </select>
+                <select id="checklistAgeFilter" onchange="renderAdminChecklistView()" class="w-full px-3.5 py-2 rounded-full bg-[#fdf2f4] border border-[#ebd3d7] focus:border-[#882d3c] focus:outline-none text-xs font-bold text-[#1e293b]">
+                    <option value="ALL">Semua Tahap & Darjah</option>
+                </select>
+                <select id="checklistStatusFilter" onchange="renderAdminChecklistView()" class="w-full px-3.5 py-2 rounded-full bg-[#fdf2f4] border border-[#ebd3d7] focus:border-[#882d3c] focus:outline-none text-xs font-bold text-[#1e293b]">
+                    <option value="ALL">Semua Status Checklist</option>
+                    <option value="COMPLETE">Lengkap (Semua Tanda)</option>
+                    <option value="INCOMPLETE">Belum Lengkap</option>
+                </select>
+            </div>
+
+            <!-- Jadual Desktop Checklist -->
+            <div class="hidden lg:block rounded-2xl bg-white border border-slate-200/80 shadow-burgundy overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead id="checklistDesktopHead">
+                            <!-- Dijana secara dinamik oleh JS -->
+                        </thead>
+                        <tbody id="checklistDesktopBody" class="divide-y divide-slate-100 text-sm">
+                            <!-- Dijana oleh JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Kad Mudah Alih Checklist -->
+            <div id="checklistMobileContainer" class="lg:hidden space-y-2.5">
+                <!-- Dijana oleh JS -->
+            </div>
+
+            <div id="checklistEmptyState" class="hidden rounded-2xl bg-white border border-[#ebd3d7] p-8 text-center text-xs font-semibold text-slate-600 shadow-burgundy">
+                Tiada rekod pelajar ditemui bagi penapis semakan checklist ini.
             </div>
         </section>
 
@@ -1427,20 +1501,49 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-[#5c1824] mb-1">No. Resit</label>
-                        <input type="text" id="paidSambungReceiptNo" placeholder="Cth: R-2027-015" class="w-full px-3.5 py-2 rounded-2xl bg-[#fdf2f4] border border-[#ebd3d7] text-xs sm:text-sm font-bold text-[#5c1824]">
+                        <input type="text" id="paidSambungReceiptNo" placeholder="Cth: R-2027-001" class="w-full px-3.5 py-2 rounded-2xl bg-[#fdf2f4] border border-[#ebd3d7] text-xs sm:text-sm font-semibold">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-[#5c1824] mb-1">Jumlah Bayaran (RM)</label>
+                        <label class="block text-xs font-bold text-[#5c1824] mb-1">Jumlah Daftar (RM)</label>
                         <input type="number" step="0.01" min="0" id="paidSambungAmount" placeholder="0.00" class="w-full px-3.5 py-2 rounded-2xl bg-[#fdf2f4] border border-[#ebd3d7] text-xs sm:text-sm font-bold text-[#047857]">
                     </div>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeSambungPaidModal()" class="px-4 py-2 rounded-full bg-[#fdf2f4] text-[#882d3c] text-xs font-bold">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-full bg-[#047857] hover:bg-emerald-800 text-white text-xs font-bold shadow transition">
-                        <i class="fa-solid fa-check mr-1"></i> Sahkan & Pindah
+                    <button type="submit" class="px-5 py-2 rounded-full bg-[#047857] hover:bg-emerald-800 text-white text-xs font-bold shadow-burgundy">
+                        <i class="fa-solid fa-check mr-1"></i> Sahkan & Masuk Rasmi
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 10: URUS ITEM CHECKLIST (TAMBAH / EDIT / PADAM) ==================== -->
+    <div id="checklistConfigModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border border-[#ebd3d7] shadow-burgundy-lg w-full max-w-md overflow-hidden animate-modal">
+            <div class="bg-burgundy-gradient text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-list-check"></i>
+                    <h3 class="text-base font-bold">Urus Item Checklist</h3>
+                </div>
+                <button onclick="closeChecklistConfigModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                <form onsubmit="addChecklistItem(event)" class="flex gap-2">
+                    <input type="text" id="newChecklistItemLabel" required placeholder="Tambah item baharu (cth: Yuran Buku)..." class="flex-1 px-3.5 py-2 rounded-2xl bg-[#fdf2f4] border border-[#ebd3d7] focus:border-[#882d3c] focus:bg-white focus:outline-none text-xs font-semibold">
+                    <button type="submit" class="px-4 py-2 rounded-full bg-burgundy-gradient text-white text-xs font-bold shadow-burgundy shrink-0">
+                        <i class="fa-solid fa-plus mr-1"></i> Tambah
+                    </button>
+                </form>
+                <div id="checklistConfigList" class="space-y-2">
+                    <!-- Dijana oleh JS -->
+                </div>
+                <div class="flex justify-end pt-2 border-t border-[#f0dce0]">
+                    <button type="button" onclick="closeChecklistConfigModal()" class="px-5 py-2 rounded-full bg-[#fdf2f4] hover:bg-[#fae4e8] text-[#882d3c] text-xs font-bold">Tutup</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1511,13 +1614,24 @@
         const STORAGE_KEYS = {
             STUDENTS: "alfaqeh_tadika_students_v1",
             SAMBUNG: "alfaqeh_tadika_sambung_v1",
+            CHECKLIST_ITEMS: "alfaqeh_tadika_checklist_items_v1",
             KM_NAME: "alfaqeh_tadika_km_name_v1",
             GAS_URL: "alfaqeh_tadika_gas_url_v1"
         };
 
+        const DEFAULT_CHECKLIST_ITEMS = [
+            { key: "uniform", label: "Uniform" },
+            { key: "buku", label: "Buku" },
+            { key: "resit", label: "Resit" },
+            { key: "borang", label: "Borang" },
+            { key: "whatsapp", label: "WhatsApp" },
+            { key: "begKad", label: "Beg / Kad" }
+        ];
+
         let appState = {
             students: [],
             sambungList: [],
+            checklistItems: [...DEFAULT_CHECKLIST_ITEMS],
             kmBranchName: "KM",
             gasUrl: DEFAULT_GAS_URL,
             isAdminUnlocked: false,
@@ -1593,6 +1707,24 @@
             } else {
                 appState.sambungList = [];
             }
+
+            const savedChecklistItems = safeStorage.getItem(STORAGE_KEYS.CHECKLIST_ITEMS);
+            if (savedChecklistItems) {
+                try {
+                    const parsedItems = JSON.parse(savedChecklistItems);
+                    if (Array.isArray(parsedItems) && parsedItems.length > 0) {
+                        appState.checklistItems = parsedItems;
+                    }
+                } catch (e) {
+                    appState.checklistItems = [...DEFAULT_CHECKLIST_ITEMS];
+                }
+            } else {
+                appState.checklistItems = [...DEFAULT_CHECKLIST_ITEMS];
+            }
+        }
+
+        function persistChecklistItems() {
+            safeStorage.setItem(STORAGE_KEYS.CHECKLIST_ITEMS, JSON.stringify(appState.checklistItems));
         }
 
         function persistSambung() {
@@ -1726,18 +1858,20 @@
                     </select>
                 </div>
             `;
-
-            // Tab Admin (Semua Cawangan, Sambung Belum Bayar & 4 Cawangan) sebagai Dropdown
+            // Tab Admin (Semua Cawangan, Sambung Belum Bayar, Semakan Checklist & 4 Cawangan) sebagai Dropdown
             if (appState.isAdminUnlocked) {
                 const isAdminTab = !isTeacherOrMengaji;
                 const adminIcon = appState.activeBranch === "SAMBUNG_UNPAID"
                     ? "fa-hourglass-half"
-                    : (appState.activeBranch === "ALL" ? "fa-chart-pie" : "fa-school");
+                    : (appState.activeBranch === "ADMIN_CHECKLIST"
+                        ? "fa-list-check"
+                        : (appState.activeBranch === "ALL" ? "fa-chart-pie" : "fa-school"));
                 branchHtml += `
                     <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition shrink-0 ${isAdminTab ? 'bg-burgundy-gradient text-white shadow-burgundy' : 'bg-[#fdf2f4] text-[#5c1824] border border-[#ebd3d7]'}">
                         <i class="fa-solid ${adminIcon}"></i>
                         <select onchange="selectBranch(this.value)" class="bg-transparent font-bold focus:outline-none cursor-pointer pr-1 ${isAdminTab ? 'text-white' : 'text-[#5c1824]'}">
                             <option value="ALL" class="text-slate-900" ${appState.activeBranch === 'ALL' ? 'selected' : ''}>Semua Cawangan (${allCount})</option>
+                            <option value="ADMIN_CHECKLIST" class="text-slate-900" ${appState.activeBranch === 'ADMIN_CHECKLIST' ? 'selected' : ''}>Semakan Checklist (${allCount})</option>
                             <option value="SAMBUNG_UNPAID" class="text-slate-900" ${appState.activeBranch === 'SAMBUNG_UNPAID' ? 'selected' : ''}>Sambung Belum Bayar (${sambungCount})</option>
                             ${getBranchList().map(b => {
                                 const count = yearStudents.filter(s => s.branch === b.id).length;
@@ -1791,12 +1925,14 @@
             const mengajiView = document.getElementById("teacherMengajiView");
             const kelasMengajiView = document.getElementById("kelasMengajiView");
             const sambungView = document.getElementById("sambungUnpaidView");
+            const checklistView = document.getElementById("adminChecklistView");
 
             if (dashView) dashView.classList.add("hidden");
             if (branchView) branchView.classList.add("hidden");
             if (mengajiView) mengajiView.classList.add("hidden");
             if (kelasMengajiView) kelasMengajiView.classList.add("hidden");
             if (sambungView) sambungView.classList.add("hidden");
+            if (checklistView) checklistView.classList.add("hidden");
 
             if (appState.activeBranch === "MENGAJI") {
                 if (mengajiView) mengajiView.classList.remove("hidden");
@@ -1807,6 +1943,9 @@
             } else if (appState.activeBranch === "SAMBUNG_UNPAID") {
                 if (sambungView) sambungView.classList.remove("hidden");
                 renderSambungUnpaidView();
+            } else if (appState.activeBranch === "ADMIN_CHECKLIST") {
+                if (checklistView) checklistView.classList.remove("hidden");
+                renderAdminChecklistView();
             } else if (appState.activeBranch === "ALL") {
                 if (dashView) dashView.classList.remove("hidden");
                 renderDashboard();
@@ -2630,609 +2769,88 @@
         }
 
         /* ============================================================================
-           5. DASHBOARD KESELURUHAN (ADMIN)
+           4D. SEMAKAN CHECKLIST PELAJAR (ADMIN SAHAJA)
            ============================================================================ */
-        function renderDashboard() {
-            const yr = appState.activeYear;
-            const bannerYear = document.getElementById("bannerYearLabel");
-            if (bannerYear) bannerYear.textContent = yr;
-            document.querySelectorAll(".kpi-year-text").forEach(el => { el.textContent = yr; });
-
-            const yearStudents = appState.students.filter(s => s.year === yr);
-            const total = yearStudents.length;
-            const male = yearStudents.filter(s => s.gender === "Lelaki").length;
-            const female = yearStudents.filter(s => s.gender === "Perempuan").length;
-
-            document.getElementById("kpiTotalStudents").textContent = total;
-            document.getElementById("kpiMaleCount").textContent = male;
-            document.getElementById("kpiFemaleCount").textContent = female;
-
-            const tadikaOnly = yearStudents.filter(s => s.package === "Tadika Sahaja").length;
-            const tadikaTransit = yearStudents.filter(s => s.package === "Tadika & Transit").length;
-            const transitOnly = yearStudents.filter(s => s.package === "Transit Sahaja" || s.package === "Transit Tadika Luar").length;
-            document.getElementById("kpiPkgTadikaOnly").textContent = tadikaOnly;
-            document.getElementById("kpiPkgTransit").textContent = tadikaTransit;
-            document.getElementById("kpiPkgTransitSchool").textContent = transitOnly;
-            const transitPct = total > 0 ? Math.round(((tadikaTransit + transitOnly) / total) * 100) : 0;
-            document.getElementById("kpiTransitPercent").textContent = `${transitPct}%`;
-
-            const newStu = yearStudents.filter(s => s.status === "Pelajar Baru").length;
-            const oldStu = yearStudents.filter(s => s.status === "Pelajar Lama").length;
-            const newPct = total > 0 ? Math.round((newStu / total) * 100) : 0;
-            const oldPct = total > 0 ? 100 - newPct : 0;
-            document.getElementById("kpiNewStudents").textContent = newStu;
-            document.getElementById("kpiOldStudents").textContent = oldStu;
-            document.getElementById("kpiNewBar").style.width = `${newPct}%`;
-            document.getElementById("kpiOldBar").style.width = `${oldPct}%`;
-            document.getElementById("kpiNewPctText").textContent = `Baru: ${newPct}%`;
-            document.getElementById("kpiOldPctText").textContent = `Lama: ${oldPct}%`;
-
-            let totalCollection = 0;
-            let paidSlots = 0;
-            let driveReceipts = 0;
-            let pendingReceipts = 0;
-
-            yearStudents.forEach(stu => {
-                FEE_SLOTS.forEach(slot => {
-                    const r = (stu.fees || {})[slot.key];
-                    if (r) {
-                        if (r.paid) {
-                            totalCollection += parseFloat(r.amount) || 0;
-                            paidSlots++;
-                        }
-                        if (r.receiptUrl) driveReceipts++;
-                        if (r.pendingReceipt) pendingReceipts++;
-                    }
-                });
-                (stu.extraFees || []).forEach(ex => {
-                    if (ex.paid) {
-                        totalCollection += parseFloat(ex.amount) || 0;
-                        paidSlots++;
-                    }
-                    if (ex.receiptUrl) driveReceipts++;
-                    if (ex.pendingReceipt) pendingReceipts++;
-                });
-            });
-
-            document.getElementById("kpiTotalCollection").textContent = `RM ${totalCollection.toLocaleString("en-MY", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
-            document.getElementById("kpiPaidSlotsCount").textContent = paidSlots;
-            document.getElementById("kpiDriveReceiptsCount").textContent = driveReceipts;
-
-            const warnEl = document.getElementById("kpiPendingReceiptWarning");
-            const warnNum = document.getElementById("kpiPendingReceiptNum");
-            if (pendingReceipts > 0) {
-                warnEl.classList.remove("hidden");
-                warnNum.textContent = `${pendingReceipts} Belum Resit`;
-            } else {
-                warnEl.classList.add("hidden");
-            }
-
-            renderDashboardCharts(yr, yearStudents);
-            renderMatrixTable(yearStudents);
+        function getChecklistItems() {
+            return Array.isArray(appState.checklistItems) && appState.checklistItems.length > 0
+                ? appState.checklistItems
+                : DEFAULT_CHECKLIST_ITEMS;
         }
 
-        function renderDashboardCharts(yr, yearStudents) {
-            const branches = getBranchList();
-
-            // Carta 1: Lelaki & Perempuan mengikut Cawangan
-            const genderBox = document.getElementById("chartGenderBranch");
-            if (genderBox) {
-                const data = branches.map(b => {
-                    const sub = yearStudents.filter(s => s.branch === b.id);
-                    return {
-                        label: b.name.length > 10 ? b.name.substring(0, 9) + "…" : b.name,
-                        male: sub.filter(s => s.gender === "Lelaki").length,
-                        female: sub.filter(s => s.gender === "Perempuan").length
-                    };
-                });
-                const maxVal = Math.max(4, ...data.flatMap(d => [d.male, d.female]));
-                const w = 340, h = 195, padB = 30, padT = 22, chartH = h - padB - padT;
-                const colW = w / data.length;
-                const bars = data.map((d, i) => {
-                    const cx = i * colW + colW / 2;
-                    const mH = (d.male / maxVal) * chartH;
-                    const fH = (d.female / maxVal) * chartH;
-                    return `
-                        <g>
-                            <rect x="${cx - 16}" y="${padT + chartH - mH}" width="14" height="${Math.max(mH, 2)}" rx="4" fill="#882d3c" />
-                            <text x="${cx - 9}" y="${padT + chartH - mH - 4}" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">${d.male}</text>
-                            <rect x="${cx + 2}" y="${padT + chartH - fH}" width="14" height="${Math.max(fH, 2)}" rx="4" fill="#d98a98" />
-                            <text x="${cx + 9}" y="${padT + chartH - fH - 4}" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">${d.female}</text>
-                            <text x="${cx}" y="${h - 8}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">${escapeHtml(d.label)}</text>
-                        </g>
-                    `;
-                }).join("");
-                genderBox.innerHTML = `<svg viewBox="0 0 ${w} ${h}" class="w-full h-auto max-h-[205px]"><line x1="10" y1="${padT + chartH}" x2="${w - 10}" y2="${padT + chartH}" stroke="#ebd3d7" stroke-width="1.5" />${bars}</svg>`;
-            }
-
-            // Carta 2: Pecahan Kumpulan Umur / Transit
-            const ageBox = document.getElementById("chartAgeGroup");
-            if (ageBox) {
-                const groups = [
-                    { label: "3 Thn", count: yearStudents.filter(s => s.age === "3 Tahun").length },
-                    { label: "4 Thn", count: yearStudents.filter(s => s.age === "4 Tahun").length },
-                    { label: "5 Thn", count: yearStudents.filter(s => s.age === "5 Tahun").length },
-                    { label: "6 Thn", count: yearStudents.filter(s => s.age === "6 Tahun").length },
-                    { label: "Transit", count: yearStudents.filter(s => isStudentTransit(s)).length }
-                ];
-                const maxVal = Math.max(4, ...groups.map(g => g.count));
-                const w = 340, h = 195, padB = 30, padT = 22, chartH = h - padB - padT;
-                const colW = w / groups.length;
-                const bars = groups.map((g, i) => {
-                    const cx = i * colW + colW / 2;
-                    const bH = (g.count / maxVal) * chartH;
-                    return `
-                        <g>
-                            <rect x="${cx - 14}" y="${padT + chartH - bH}" width="28" height="${Math.max(bH, 2)}" rx="6" fill="${i === 4 ? '#047857' : '#882d3c'}" />
-                            <text x="${cx}" y="${padT + chartH - bH - 5}" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">${g.count}</text>
-                            <text x="${cx}" y="${h - 8}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">${g.label}</text>
-                        </g>
-                    `;
-                }).join("");
-                ageBox.innerHTML = `<svg viewBox="0 0 ${w} ${h}" class="w-full h-auto max-h-[205px]"><line x1="10" y1="${padT + chartH}" x2="${w - 10}" y2="${padT + chartH}" stroke="#ebd3d7" stroke-width="1.5" />${bars}</svg>`;
-            }
-
-            // Carta 3: Trend 4 Sesi (2027-2030)
-            const trendBox = document.getElementById("chartYearTrend");
-            if (trendBox) {
-                const yrData = YEARS.map(y => ({
-                    label: y,
-                    count: appState.students.filter(s => s.year === y).length
-                }));
-                const maxVal = Math.max(4, ...yrData.map(d => d.count));
-                const w = 340, h = 195, padB = 30, padT = 22, chartH = h - padB - padT;
-                const colW = w / yrData.length;
-                const bars = yrData.map((d, i) => {
-                    const cx = i * colW + colW / 2;
-                    const bH = (d.count / maxVal) * chartH;
-                    const isCurr = d.label === yr;
-                    return `
-                        <g>
-                            <rect x="${cx - 18}" y="${padT + chartH - bH}" width="36" height="${Math.max(bH, 2)}" rx="6" fill="${isCurr ? '#882d3c' : '#dfb7c1'}" />
-                            <text x="${cx}" y="${padT + chartH - bH - 5}" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">${d.count}</text>
-                            <text x="${cx}" y="${h - 8}" text-anchor="middle" font-size="10.5" font-weight="${isCurr ? '800' : '700'}" fill="${isCurr ? '#882d3c' : '#0f172a'}">${d.label}</text>
-                        </g>
-                    `;
-                }).join("");
-                trendBox.innerHTML = `<svg viewBox="0 0 ${w} ${h}" class="w-full h-auto max-h-[205px]"><line x1="10" y1="${padT + chartH}" x2="${w - 10}" y2="${padT + chartH}" stroke="#ebd3d7" stroke-width="1.5" />${bars}</svg>`;
-            }
+        function countStudentChecklistDone(stu) {
+            const cl = stu.checklist || {};
+            return getChecklistItems().filter(it => Boolean(cl[it.key])).length;
         }
 
-        function renderMatrixTable(yearStudents) {
-            const tbody = document.getElementById("matrixTableBody");
-            const tfoot = document.getElementById("matrixTableFoot");
-            if (!tbody || !tfoot) return;
-
-            let sum3 = 0, sum4 = 0, sum5 = 0, sum6 = 0, sumTr = 0, sumM = 0, sumF = 0, sumDrive = 0, sumRM = 0, sumAll = 0;
-
-            tbody.innerHTML = getBranchList().map(b => {
-                const list = yearStudents.filter(s => s.branch === b.id);
-                const c3 = list.filter(s => s.age === "3 Tahun").length;
-                const c4 = list.filter(s => s.age === "4 Tahun").length;
-                const c5 = list.filter(s => s.age === "5 Tahun").length;
-                const c6 = list.filter(s => s.age === "6 Tahun").length;
-                const cTr = list.filter(s => isStudentTransit(s)).length;
-                const cM = list.filter(s => s.gender === "Lelaki").length;
-                const cF = list.filter(s => s.gender === "Perempuan").length;
-
-                let bDrive = 0, bRM = 0;
-                list.forEach(stu => {
-                    FEE_SLOTS.forEach(sl => {
-                        const r = (stu.fees || {})[sl.key];
-                        if (r) {
-                            if (r.paid) bRM += parseFloat(r.amount) || 0;
-                            if (r.receiptUrl) bDrive++;
-                        }
-                    });
-                    (stu.extraFees || []).forEach(ex => {
-                        if (ex.paid) bRM += parseFloat(ex.amount) || 0;
-                        if (ex.receiptUrl) bDrive++;
-                    });
-                });
-
-                sum3 += c3; sum4 += c4; sum5 += c5; sum6 += c6; sumTr += cTr;
-                sumM += cM; sumF += cF; sumDrive += bDrive; sumRM += bRM; sumAll += list.length;
-
-                return `
-                    <tr onclick="selectBranch('${b.id}')" class="hover:bg-[#fdf2f4] cursor-pointer transition">
-                        <td class="py-3 px-4 font-bold text-[#5c1824]">${escapeHtml(b.name)}</td>
-                        <td class="py-3 px-2 text-center">${c3}</td>
-                        <td class="py-3 px-2 text-center">${c4}</td>
-                        <td class="py-3 px-2 text-center">${c5}</td>
-                        <td class="py-3 px-2 text-center">${c6}</td>
-                        <td class="py-3 px-2 text-center font-bold text-[#047857]">${cTr}</td>
-                        <td class="py-3 px-3 text-center text-xs font-extrabold">${cM} L / ${cF} P</td>
-                        <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded-full bg-[#ecfdf5] text-[#047857] text-xs font-bold">${bDrive}</span></td>
-                        <td class="py-3 px-4 text-right font-bold text-[#5c1824]">RM ${bRM.toFixed(2)}</td>
-                        <td class="py-3 px-4 text-right font-extrabold text-[#882d3c]">${list.length}</td>
-                    </tr>
-                `;
-            }).join("");
-
-            tfoot.innerHTML = `
-                <tr>
-                    <td class="py-3 px-4">JUMLAH KESELURUHAN</td>
-                    <td class="py-3 px-2 text-center">${sum3}</td>
-                    <td class="py-3 px-2 text-center">${sum4}</td>
-                    <td class="py-3 px-2 text-center">${sum5}</td>
-                    <td class="py-3 px-2 text-center">${sum6}</td>
-                    <td class="py-3 px-2 text-center">${sumTr}</td>
-                    <td class="py-3 px-3 text-center text-xs">${sumM} L / ${sumF} P</td>
-                    <td class="py-3 px-3 text-center">${sumDrive}</td>
-                    <td class="py-3 px-4 text-right">RM ${sumRM.toFixed(2)}</td>
-                    <td class="py-3 px-4 text-right">${sumAll}</td>
-                </tr>
-            `;
+        function openChecklistConfigModal() {
+            if (!appState.isAdminUnlocked) return;
+            renderChecklistConfigList();
+            document.getElementById("checklistConfigModal").classList.remove("hidden");
         }
 
-        /* ============================================================================
-           6. PAPARAN CAWANGAN & SENARAI PELAJAR (ADMIN)
-           ============================================================================ */
-        function renderBranchView() {
-            const branchId = appState.activeBranch;
-            const yr = appState.activeYear;
-            document.getElementById("branchViewTitle").textContent = getBranchDisplayName(branchId);
-            document.getElementById("branchViewYearBadge").textContent = yr;
-
-            const renameBtn = document.getElementById("renameKmBtn");
-            if (renameBtn) {
-                if (branchId === "KM") {
-                    renameBtn.classList.remove("hidden");
-                    renameBtn.classList.add("inline-flex");
-                } else {
-                    renameBtn.classList.add("hidden");
-                    renameBtn.classList.remove("inline-flex");
-                }
-            }
-
-            const branchStudents = appState.students.filter(s => s.branch === branchId && s.year === yr);
-            const pillsBox = document.getElementById("ageFilterPills");
-            if (pillsBox) {
-                const pills = [
-                    { val: "ALL", label: "Semua", count: branchStudents.length },
-                    ...ALL_STAGES.map(st => ({
-                        val: st,
-                        label: st
-                            .replace("Tahun ", "Thn ")
-                            .replace("Pra Sekolah (5 Tahun)", "Pra 5 Thn")
-                            .replace("Pra Sekolah (6 Tahun)", "Pra 6 Thn")
-                            .replace("KEMAS (5 Tahun)", "KEMAS 5 Thn")
-                            .replace("KEMAS (6 Tahun)", "KEMAS 6 Thn")
-                            .replace("Tadika Luar", "Tdk Luar"),
-                        count: branchStudents.filter(s => s.age === st).length
-                    }))
-                ];
-                pillsBox.innerHTML = pills.map(p => {
-                    const isAct = appState.activeAgeFilter === p.val;
-                    return `
-                        <button type="button" onclick="setAdminAgeFilter('${p.val}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition inline-flex items-center gap-1 ${isAct ? 'bg-burgundy-gradient text-white shadow-burgundy' : 'bg-[#fdf2f4] hover:bg-[#fae4e8] text-[#5c1824] border border-[#ebd3d7]'}">
-                            <span>${p.label}</span>
-                            <span class="px-1.5 rounded-full text-[10px] ${isAct ? 'bg-white/20 text-white' : 'bg-white text-[#882d3c]'}">${p.count}</span>
-                        </button>
-                    `;
-                }).join("");
-            }
-
-            renderStudentList();
+        function closeChecklistConfigModal() {
+            document.getElementById("checklistConfigModal").classList.add("hidden");
         }
 
-        function setAdminAgeFilter(stageVal) {
-            appState.activeAgeFilter = stageVal;
-            renderBranchView();
-        }
-
-        function resetFilters() {
-            appState.activeAgeFilter = "ALL";
-            document.getElementById("searchInput").value = "";
-            document.getElementById("filterPackage").value = "ALL";
-            document.getElementById("filterStatus").value = "ALL";
-            document.getElementById("filterFeeStatus").value = "ALL";
-            renderBranchView();
-        }
-
-        function renderStudentList() {
-            const branchId = appState.activeBranch;
-            const yr = appState.activeYear;
-            const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-            const pkgVal = document.getElementById("filterPackage").value;
-            const statusVal = document.getElementById("filterStatus").value;
-            const feeFilterVal = document.getElementById("filterFeeStatus").value;
-
-            const filtered = appState.students.filter(stu => {
-                if (stu.branch !== branchId || stu.year !== yr) return false;
-                if (appState.activeAgeFilter !== "ALL" && stu.age !== appState.activeAgeFilter) return false;
-                if (pkgVal !== "ALL" && stu.package !== pkgVal) return false;
-                if (statusVal !== "ALL" && stu.status !== statusVal) return false;
-
-                if (feeFilterVal !== "ALL") {
-                    const regPaid = Boolean(stu.fees && stu.fees.daftar && stu.fees.daftar.paid);
-                    const hasDrive = FEE_SLOTS.some(sl => stu.fees && stu.fees[sl.key] && stu.fees[sl.key].receiptUrl) || (stu.extraFees || []).some(ex => ex.receiptUrl);
-                    const hasPending = FEE_SLOTS.some(sl => stu.fees && stu.fees[sl.key] && stu.fees[sl.key].pendingReceipt) || (stu.extraFees || []).some(ex => ex.pendingReceipt);
-                    if (feeFilterVal === "REG_PAID" && !regPaid) return false;
-                    if (feeFilterVal === "REG_UNPAID" && regPaid) return false;
-                    if (feeFilterVal === "HAS_DRIVE_RECEIPT" && !hasDrive) return false;
-                    if (feeFilterVal === "PENDING_RECEIPT" && !hasPending) return false;
-                }
-
-                if (q) {
-                    const hay = [stu.name, stu.className, stu.age, stu.receiptNo, stu.motherPhone, stu.fatherPhone, stu.remark].join(" ").toLowerCase();
-                    if (!hay.includes(q)) return false;
-                }
-                return true;
-            });
-
-            document.getElementById("filteredCountLabel").textContent = filtered.length;
-            const tbody = document.getElementById("desktopStudentTableBody");
-            const mobileBox = document.getElementById("mobileStudentCardsContainer");
-            const emptyState = document.getElementById("emptyStudentState");
-
-            if (filtered.length === 0) {
-                tbody.innerHTML = "";
-                mobileBox.innerHTML = "";
-                emptyState.classList.remove("hidden");
-                return;
-            }
-            emptyState.classList.add("hidden");
-
-            const buildFeePills = (stu) => {
-                const slotsHtml = FEE_SLOTS.map(slot => {
-                    const r = (stu.fees || {})[slot.key] || {};
-                    const isPaid = Boolean(r.paid);
-                    const isPending = Boolean(r.pendingReceipt);
-                    const hasDrive = Boolean(r.receiptUrl);
-                    const cls = isPaid
-                        ? "bg-[#ecfdf5] text-[#047857] border-[#a7f3d0]"
-                        : "bg-white text-slate-600 border-slate-200 hover:border-[#882d3c]";
-                    return `
-                        <button type="button" onclick="openFeeModal('${stu.id}', '${slot.key}')" class="px-2 py-0.5 rounded-full border text-[10px] font-bold transition inline-flex items-center gap-0.5 ${cls}">
-                            <span>${slot.label}</span>
-                            ${hasDrive ? '<i class="fa-brands fa-google-drive text-[9px]"></i>' : ''}
-                            ${isPending ? '<span class="text-amber-600 font-extrabold">!</span>' : ''}
-                        </button>
-                    `;
-                }).join("");
-
-                const extrasHtml = (stu.extraFees || []).map((ex, ei) => `
-                    <button type="button" onclick="openFeeModal('${stu.id}', 'EXTRA', ${ei})" class="px-2 py-0.5 rounded-full border text-[10px] font-bold bg-indigo-50 text-indigo-800 border-indigo-200 inline-flex items-center gap-0.5">
-                        <span>${escapeHtml(ex.label || 'Lain')}</span>
-                        ${ex.receiptUrl ? '<i class="fa-brands fa-google-drive text-[9px]"></i>' : ''}
+        function renderChecklistConfigList() {
+            const listBox = document.getElementById("checklistConfigList");
+            if (!listBox) return;
+            const items = getChecklistItems();
+            listBox.innerHTML = items.map((it, idx) => `
+                <div class="flex items-center gap-2 bg-[#fdf2f4]/70 border border-[#ebd3d7] rounded-2xl px-3 py-2">
+                    <span class="w-5 h-5 rounded-full bg-[#882d3c] text-white text-[10px] font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                    <input type="text" value="${escapeHtml(it.label)}" onchange="renameChecklistItem('${it.key}', this.value)" class="flex-1 bg-white border border-[#ebd3d7] rounded-xl px-2.5 py-1 text-xs font-bold text-slate-900 focus:outline-none focus:border-[#882d3c]">
+                    <button type="button" onclick="deleteChecklistItem('${it.key}')" class="w-7 h-7 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 flex items-center justify-center shrink-0" title="Padam item">
+                        <i class="fa-solid fa-trash-can text-[11px]"></i>
                     </button>
-                `).join("");
-
-                return `
-                    <div class="flex flex-wrap gap-1">
-                        ${slotsHtml}
-                        ${extrasHtml}
-                        <button type="button" onclick="openFeeModal('${stu.id}', 'EXTRA', -1)" class="px-2 py-0.5 rounded-full border border-dashed border-[#882d3c]/50 text-[#882d3c] text-[10px] font-bold hover:bg-[#fdf2f4]">+ Lain</button>
-                    </div>
-                `;
-            };
-
-            tbody.innerHTML = filtered.map((stu, idx) => `
-                <tr class="hover:bg-[#fdf2f4]/50 transition align-top">
-                    <td class="py-3 px-4 text-center font-bold text-slate-600">${idx + 1}</td>
-                    <td class="py-3 px-4">
-                        <div class="font-bold text-slate-900">${escapeHtml(stu.name)}</div>
-                        <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                            <span class="text-[11px] font-extrabold text-slate-950">${escapeHtml(stu.gender)}</span>
-                            <span class="px-2 py-0.5 rounded-full bg-[#f9eaed] text-[#5c1824] text-[10px] font-bold">${escapeHtml(stu.status)}</span>
-                            ${stu.receiptNo ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-[10px] font-bold">${escapeHtml(stu.receiptNo)}</span>` : ""}
-                        </div>
-                        ${stu.remark ? `<div class="text-[11px] text-slate-600 mt-1 italic">${escapeHtml(stu.remark)}</div>` : ""}
-                    </td>
-                    <td class="py-3 px-4">${buildTeacherParentPhonesHtml(stu)}</td>
-                    <td class="py-3 px-3 text-center">
-                        <span class="px-2.5 py-0.5 rounded-full bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7] text-xs font-bold block">${escapeHtml(stu.age)}</span>
-                        ${stu.className ? `<div class="text-[11px] text-slate-600 mt-0.5">${escapeHtml(stu.className)}</div>` : ""}
-                    </td>
-                    <td class="py-3 px-3 text-center">
-                        <span class="px-2 py-0.5 rounded-full bg-[#fbf0ee] text-[#61231f] text-[11px] font-bold">${escapeHtml(stu.package)}</span>
-                    </td>
-                    <td class="py-3 px-4">${buildFeePills(stu)}</td>
-                    <td class="py-3 px-4 text-right">
-                        <div class="inline-flex items-center gap-1">
-                            <button onclick="openStudentModal('${stu.id}')" class="w-8 h-8 rounded-full bg-[#fdf2f4] hover:bg-[#fae4e8] text-[#882d3c] border border-[#ebd3d7] flex items-center justify-center transition" title="Sunting"><i class="fa-solid fa-pen text-xs"></i></button>
-                            <button onclick="confirmDeleteStudent('${stu.id}')" class="w-8 h-8 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 flex items-center justify-center transition" title="Padam"><i class="fa-solid fa-trash-can text-xs"></i></button>
-                        </div>
-                    </td>
-                </tr>
-            `).join("");
-
-            mobileBox.innerHTML = filtered.map((stu, idx) => `
-                <div class="rounded-2xl bg-white border border-slate-200/80 p-3.5 shadow-burgundy space-y-2.5">
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="w-5 h-5 rounded-full bg-[#882d3c] text-white text-[11px] font-bold flex items-center justify-center">${idx + 1}</span>
-                                <span class="px-2 py-0.5 rounded-full bg-[#fdf2f4] text-[#882d3c] text-[11px] font-bold">${escapeHtml(stu.age)}</span>
-                                <span class="px-2 py-0.5 rounded-full bg-[#fbf0ee] text-[#61231f] text-[11px] font-bold">${escapeHtml(stu.package)}</span>
-                            </div>
-                            <h4 class="text-sm font-bold text-slate-900 mt-1">${escapeHtml(stu.name)}</h4>
-                        </div>
-                        <div class="flex items-center gap-1 shrink-0">
-                            <button onclick="openStudentModal('${stu.id}')" class="p-2 rounded-full bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7]"><i class="fa-solid fa-pen text-xs"></i></button>
-                            <button onclick="confirmDeleteStudent('${stu.id}')" class="p-2 rounded-full bg-rose-50 text-rose-700 border border-rose-200"><i class="fa-solid fa-trash-can text-xs"></i></button>
-                        </div>
-                    </div>
-                    <div>${buildTeacherParentPhonesHtml(stu)}</div>
-                    <div class="pt-1 border-t border-slate-100">${buildFeePills(stu)}</div>
                 </div>
             `).join("");
         }
 
-        /* ============================================================================
-           7. MODAL DAFTAR / SUNTING PELAJAR
-           ============================================================================ */
-        function openStudentModal(studentId = "") {
-            const branchSel = document.getElementById("stuBranch");
-            branchSel.innerHTML = getBranchList().map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join("");
-
-            document.getElementById("siblingsListContainer").innerHTML = "";
-            document.getElementById("siblingsSection").classList.add("hidden");
-
-            if (studentId) {
-                const stu = appState.students.find(s => s.id === studentId);
-                if (!stu) return;
-                document.getElementById("studentModalTitle").textContent = "Sunting Rekod Pelajar";
-                document.getElementById("editStudentId").value = stu.id;
-                document.getElementById("stuBranch").value = stu.branch;
-                document.getElementById("stuYear").value = stu.year;
-                document.getElementById("stuName").value = stu.name;
-                document.getElementById("stuAge").value = stu.age;
-                document.getElementById("stuClassName").value = stu.className || "";
-                document.getElementById("stuGender").value = stu.gender;
-                document.getElementById("stuPackage").value = stu.package;
-                document.getElementById("stuStatus").value = stu.status;
-                document.getElementById("stuReceiptNo").value = stu.receiptNo || "";
-                document.getElementById("stuMotherPhone").value = stu.motherPhone || "";
-                document.getElementById("stuFatherPhone").value = stu.fatherPhone || "";
-                document.getElementById("stuRemark").value = stu.remark || "";
-                document.getElementById("stuTakeMengaji").checked = Boolean(stu.takeMengaji);
-                document.getElementById("stuMengajiPaid").checked = Boolean(stu.mengajiPaid);
-                document.getElementById("stuMengajiNote").value = stu.mengajiNote || "";
-            } else {
-                document.getElementById("studentModalTitle").textContent = "Daftar Pelajar Tadika & Transit";
-                document.getElementById("editStudentId").value = "";
-                const defaultBranch = getBranchList().some(b => b.id === appState.activeBranch) ? appState.activeBranch : "Villa Putra";
-                document.getElementById("stuBranch").value = defaultBranch;
-                document.getElementById("stuYear").value = appState.activeYear;
-                document.getElementById("stuName").value = "";
-                document.getElementById("stuAge").value = "5 Tahun";
-                document.getElementById("stuClassName").value = "";
-                document.getElementById("stuGender").value = "Lelaki";
-                document.getElementById("stuPackage").value = "Tadika Sahaja";
-                document.getElementById("stuStatus").value = "Pelajar Baru";
-                document.getElementById("stuReceiptNo").value = "";
-                document.getElementById("stuMotherPhone").value = "";
-                document.getElementById("stuFatherPhone").value = "";
-                document.getElementById("stuRemark").value = "";
-                document.getElementById("stuTakeMengaji").checked = false;
-                document.getElementById("stuMengajiPaid").checked = false;
-                document.getElementById("stuMengajiNote").value = "";
-            }
-
-            document.getElementById("studentModal").classList.remove("hidden");
-        }
-
-        function closeStudentModal() {
-            document.getElementById("studentModal").classList.add("hidden");
-        }
-
-        function autoAdjustPackageByStage() {
-            const stage = document.getElementById("stuAge").value;
-            const pkgSel = document.getElementById("stuPackage");
-            if (stage === "Tadika Luar") {
-                pkgSel.value = "Transit Tadika Luar";
-            } else if (TRANSIT_STAGES.includes(stage)) {
-                pkgSel.value = "Transit Sahaja";
-            }
-        }
-
-        function addSiblingInputRow() {
-            document.getElementById("siblingsSection").classList.remove("hidden");
-            const container = document.getElementById("siblingsListContainer");
-            const row = document.createElement("div");
-            row.className = "sibling-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2.5 rounded-xl border border-[#ebd3d7]";
-            row.innerHTML = `
-                <input type="text" placeholder="Nama adik-beradik..." class="sib-name sm:col-span-5 px-3 py-1.5 rounded-lg bg-[#fdf2f4] border border-[#ebd3d7] text-xs font-semibold">
-                <select class="sib-age sm:col-span-4 px-2 py-1.5 rounded-lg bg-[#fdf2f4] border border-[#ebd3d7] text-xs font-semibold">
-                    ${ALL_STAGES.map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join("")}
-                </select>
-                <select class="sib-gender sm:col-span-2 px-2 py-1.5 rounded-lg bg-[#fdf2f4] border border-[#ebd3d7] text-xs font-semibold">
-                    <option value="Lelaki">L</option>
-                    <option value="Perempuan">P</option>
-                </select>
-                <button type="button" onclick="this.parentElement.remove()" class="sm:col-span-1 text-rose-600 hover:text-rose-800 text-center"><i class="fa-solid fa-trash-can text-xs"></i></button>
-            `;
-            container.appendChild(row);
-        }
-
-        function appendPendingReceiptToStudentRemark() {
-            const area = document.getElementById("stuRemark");
-            if (!area.value.toLowerCase().includes("belum keluar resit")) {
-                area.value = area.value.trim() ? `${area.value.trim()} (Belum Keluar Resit)` : "Belum Keluar Resit";
-            }
-        }
-
-        function saveStudentForm(event) {
+        function addChecklistItem(event) {
             event.preventDefault();
-            const editId = document.getElementById("editStudentId").value;
-            const branch = document.getElementById("stuBranch").value;
-            const year = document.getElementById("stuYear").value;
-            const name = document.getElementById("stuName").value.trim();
-            const age = document.getElementById("stuAge").value;
-            const className = document.getElementById("stuClassName").value.trim();
-            const gender = document.getElementById("stuGender").value;
-            const pkg = document.getElementById("stuPackage").value;
-            const status = document.getElementById("stuStatus").value;
-            const receiptNo = document.getElementById("stuReceiptNo").value.trim();
-            const motherPhone = document.getElementById("stuMotherPhone").value.trim();
-            const fatherPhone = document.getElementById("stuFatherPhone").value.trim();
-            const remark = document.getElementById("stuRemark").value.trim();
-            const takeMengaji = document.getElementById("stuTakeMengaji").checked;
-            const mengajiPaid = document.getElementById("stuMengajiPaid").checked;
-            const mengajiNote = document.getElementById("stuMengajiNote").value.trim();
-
-            if (!name) return;
-
-            if (editId) {
-                const idx = appState.students.findIndex(s => s.id === editId);
-                if (idx !== -1) {
-                    appState.students[idx] = {
-                        ...appState.students[idx],
-                        branch, branchDisplayName: getBranchDisplayName(branch), year, name, age, className, gender,
-                        package: pkg, status, receiptNo, motherPhone, fatherPhone, remark, takeMengaji, mengajiPaid, mengajiNote,
-                        updatedAt: new Date().toISOString()
-                    };
-                }
-                showToast(`Rekod "${name}" dikemas kini.`, "success");
-            } else {
-                const base = {
-                    branch, branchDisplayName: getBranchDisplayName(branch), year, className: "",
-                    status, receiptNo, motherPhone, fatherPhone, remark, takeMengaji, mengajiPaid, mengajiNote,
-                    fees: {}, extraFees: [], updatedAt: new Date().toISOString()
-                };
-                appState.students.unshift({
-                    ...base,
-                    id: "STU-" + Date.now() + "-" + Math.random().toString(36).substring(2, 6).toUpperCase(),
-                    name, age, className, gender, package: pkg
-                });
-
-                document.querySelectorAll("#siblingsListContainer .sibling-row").forEach((row, ri) => {
-                    const sibName = row.querySelector(".sib-name").value.trim();
-                    const sibAge = row.querySelector(".sib-age").value;
-                    const sibGender = row.querySelector(".sib-gender").value;
-                    if (sibName) {
-                        appState.students.unshift({
-                            ...base,
-                            id: `STU-SIB-${Date.now()}-${ri}`,
-                            name: sibName,
-                            age: sibAge,
-                            gender: sibGender,
-                            package: sibAge === "Tadika Luar" ? "Transit Tadika Luar" : (TRANSIT_STAGES.includes(sibAge) ? "Transit Sahaja" : pkg)
-                        });
-                    }
-                });
-                showToast(`Pelajar "${name}" berjaya didaftarkan.`, "success");
-            }
-
-            persistStudents();
-            closeStudentModal();
-            renderAll();
+            const inp = document.getElementById("newChecklistItemLabel");
+            const label = (inp ? inp.value : "").trim();
+            if (!label) return;
+            const key = "chk_" + Date.now();
+            appState.checklistItems = [...getChecklistItems(), { key, label }];
+            persistChecklistItems();
+            if (inp) inp.value = "";
+            renderChecklistConfigList();
+            renderAdminChecklistView();
+            showToast(`Item checklist "${label}" ditambah.`, "success");
             syncWithGoogleSheets("push", true);
         }
 
-        function confirmDeleteStudent(id) {
-            const stu = appState.students.find(s => s.id === id);
-            if (!stu) return;
+        function renameChecklistItem(key, newLabel) {
+            const clean = (newLabel || "").trim();
+            if (!clean) {
+                renderChecklistConfigList();
+                return;
+            }
+            appState.checklistItems = getChecklistItems().map(it => it.key === key ? { ...it, label: clean } : it);
+            persistChecklistItems();
+            renderAdminChecklistView();
+            showToast(`Item checklist dikemas kini kepada "${clean}".`, "success");
+            syncWithGoogleSheets("push", true);
+        }
+
+        function deleteChecklistItem(key) {
+            const items = getChecklistItems();
+            if (items.length <= 1) {
+                showToast("Sekurang-kurangnya 1 item checklist diperlukan.", "warning");
+                return;
+            }
+            const target = items.find(it => it.key === key);
             openCustomConfirm(
-                "Padam Rekod Pelajar?",
-                `Adakah anda pasti mahu memadam rekod "${stu.name}"?`,
+                "Padam Item Checklist?",
+                `Adakah anda pasti mahu memadam item "${target ? target.label : ''}"?`,
                 () => {
-                    appState.students = appState.students.filter(s => s.id !== id);
-                    persistStudents();
-                    renderAll();
-                    showToast("Rekod pelajar telah dipadam.", "info");
+                    appState.checklistItems = items.filter(it => it.key !== key);
+                    persistChecklistItems();
+                    renderChecklistConfigList();
+                    renderAdminChecklistView();
+                    showToast("Item checklist telah dipadam.", "info");
                     syncWithGoogleSheets("push", true);
                 }
             );
@@ -3820,6 +3438,10 @@
                     const res = await fetch(`${appState.gasUrl}?action=getAllData`);
                     const data = await res.json();
                     if (data && data.status === "success" && Array.isArray(data.students)) {
+                        if (Array.isArray(data.checklistItems) && data.checklistItems.length > 0) {
+                            appState.checklistItems = data.checklistItems;
+                            persistChecklistItems();
+                        }
                         if (Array.isArray(data.sambungList) && data.sambungList.length > 0) {
                             appState.sambungList = mergeStudentsSmart(appState.sambungList, data.sambungList);
                             persistSambung();
@@ -3858,7 +3480,8 @@
                             action: "syncAll",
                             kmBranchName: appState.kmBranchName,
                             students: cleanPayloadStudents,
-                            sambungList: appState.sambungList
+                            sambungList: appState.sambungList,
+                            checklistItems: getChecklistItems()
                         })
                     });
                     const data = await res.json();
