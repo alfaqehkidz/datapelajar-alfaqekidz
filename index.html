@@ -3591,6 +3591,22 @@
             }
         }
 
+        function confirmDeleteStudent(id) {
+            const stu = appState.students.find(s => s.id === id);
+            if (!stu) return;
+            openCustomConfirm(
+                "Padam Rekod Pelajar?",
+                `Adakah anda pasti mahu memadam "${stu.name}" daripada senarai pelajar?`,
+                () => {
+                    appState.students = appState.students.filter(s => s.id !== id);
+                    persistStudents();
+                    renderAll();
+                    showToast(`Rekod "${stu.name}" telah dipadam.`, "info");
+                    syncWithGoogleSheets("push", true);
+                }
+            );
+        }
+
         function autoMarkFeePaidOnAmount(val) {
             const num = parseFloat(val);
             if (!isNaN(num) && num > 0) {
