@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ms">
 <head>
@@ -2730,6 +2729,7 @@
 
             const newStudent = {
                 id: "STU-" + Date.now() + "-" + Math.random().toString(36).substring(2, 6).toUpperCase(),
+                fromSambungId: item.id,
                 branch: item.branch,
                 branchDisplayName: getBranchDisplayName(item.branch),
                 year: item.year || appState.activeYear,
@@ -2856,74 +2856,738 @@
             );
         }
 
-        /* ============================================================================
-           8. MODAL YURAN & MUAT NAIK RESIT KE GOOGLE DRIVE
-           ============================================================================ */
-        function openFeeModal(studentId, slotKey, extraIndex = -1) {
-            const stu = appState.students.find(s => s.id === studentId);
-            if (!stu) return;
+        function renderAdminChecklistView() {
+            const yr = appState.activeYear;
+            const yearLbl = document.getElementById("checklistYearLabel");
+            if (yearLbl) yearLbl.textContent = yr;
 
-            document.getElementById("feeStudentId").value = studentId;
-            document.getElementById("feeSlotKey").value = slotKey;
-            document.getElementById("feeExtraIndex").value = extraIndex;
-            document.getElementById("feeModalStudentName").textContent = `${stu.name} (${getBranchDisplayName(stu.branch)} • ${stu.year})`;
-
-            const customSection = document.getElementById("customFeeNameSection");
-            const deleteExtraBtn = document.getElementById("deleteExtraFeeBtn");
-
-            let record = {};
-            if (slotKey === "EXTRA") {
-                customSection.classList.remove("hidden");
-                if (extraIndex >= 0 && stu.extraFees && stu.extraFees[extraIndex]) {
-                    record = stu.extraFees[extraIndex];
-                    document.getElementById("feeModalTitle").textContent = `Sunting Bayaran Lain`;
-                    document.getElementById("feeCustomLabel").value = record.label || "";
-                    deleteExtraBtn.classList.remove("hidden");
-                } else {
-                    document.getElementById("feeModalTitle").textContent = `Tambah Bayaran Lain`;
-                    document.getElementById("feeCustomLabel").value = "";
-                    deleteExtraBtn.classList.add("hidden");
-                }
-            } else {
-                customSection.classList.add("hidden");
-                deleteExtraBtn.classList.add("hidden");
-                const slotObj = FEE_SLOTS.find(f => f.key === slotKey);
-                document.getElementById("feeModalTitle").textContent = `Yuran ${slotObj ? slotObj.label : slotKey}`;
-                record = (stu.fees && stu.fees[slotKey]) ? stu.fees[slotKey] : {};
+            const yearStudents = appState.students.filter(s => s.year === yr);
+            const branchSel = document.getElementById("checklistBranchFilter");
+            if (branchSel) {
+                const curBranch = branchSel.value || "ALL";
+                branchSel.innerHTML = `<option value="ALL">Semua Cawangan (${yearStudents.length})</option>` +
+                    getBranchList().map(b => {
+                        const cnt = yearStudents.filter(s => s.branch === b.id).length;
+                        return `<option value="${b.id}">${escapeHtml(b.name)} (${cnt})</option>`;
+                    }).join("");
+                branchSel.value = curBranch;
             }
 
-            document.getElementById("feeIsPaid").checked = Boolean(record.paid);
-            toggleFeePaidUI();
+            const ageSel = document.getElementById("checklistAgeFilter");
+            if (ageSel && ageSel.options.length <= 1) {
+                ageSel.innerHTML = `<option value="ALL">Semua Tahap & Darjah</option>` +
+                    ALL_STAGES.map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join("");
+            }
 
-            document.getElementById("feeAmount").value = record.amount || "";
-            document.getElementById("feeDate").value = record.date || new Date().toISOString().split("T")[0];
-            document.getElementById("feeRemark").value = record.remark || "";
-            document.getElementById("feePendingReceiptCheck").checked = Boolean(record.pendingReceipt);
+            const items = getChecklistItems();
+            const q = (document.getElementById("checklistSearchInput")?.value || "").trim().toLowerCase();
+            const branchVal = branchSel ? branchSel.value : "ALL";
+            const ageVal = ageSel ? ageSel.value : "ALL";
+            const statusVal = document.getElementById("checklistStatusFilter")?.value || "ALL";
 
-            appState.currentFeeReceiptBase64 = record.receiptPreview || "";
-            appState.currentFeeDriveUrl = record.receiptUrl || "";
-            updateReceiptPreviewUI();
+            const filtered = yearStudents.filter(stu => {
+                if (branchVal !== "ALL" && stu.branch !== branchVal) return false;
+                if (ageVal !== "ALL" && stu.age !== ageVal) return false;
+                const done = countStudentChecklistDone(stu);
+                const isComplete = items.length > 0 && done === items.length;
+                if (statusVal === "COMPLETE" && !isComplete) return false;
+                if (statusVal === "INCOMPLETE" && isComplete) return false;
+                if (q) {
+                    const hay = [stu.name, stu.className, stu.age, stu.checklistNote || "", getBranchDisplayName(stu.branch)].join(" ").toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
 
-            document.getElementById("feeModal").classList.remove("hidden");
+            const totalComplete = filtered.filter(stu => items.length > 0 && countStudentChecklistDone(stu) === items.length).length;
+            const countBadge = document.getElementById("checklistCountBadge");
+            const completeBadge = document.getElementById("checklistCompleteBadge");
+            if (countBadge) countBadge.textContent = `${filtered.length} Pelajar`;
+            if (completeBadge) completeBadge.textContent = `${totalComplete} Lengkap`;
+
+            const thead = document.getElementById("checklistDesktopHead");
+            const tbody = document.getElementById("checklistDesktopBody");
+            const mobileBox = document.getElementById("checklistMobileContainer");
+            const emptyState = document.getElementById("checklistEmptyState");
+
+            if (thead) {
+                thead.innerHTML = `
+                    <tr class="bg-[#fdf2f4] text-[#5c1824] text-xs font-bold uppercase tracking-wider border-b border-[#ebd3d7]">
+                        <th class="py-3 px-3 w-12 text-center">Bil</th>
+                        <th class="py-3 px-4 min-w-[200px]">Nama Pelajar</th>
+                        ${items.map(it => `<th class="py-3 px-2 text-center whitespace-nowrap">${escapeHtml(it.label)}</th>`).join("")}
+                        <th class="py-3 px-3 text-center">Status</th>
+                        <th class="py-3 px-3 min-w-[160px]">Catatan</th>
+                    </tr>
+                `;
+            }
+
+            if (filtered.length === 0) {
+                if (tbody) tbody.innerHTML = "";
+                if (mobileBox) mobileBox.innerHTML = "";
+                if (emptyState) emptyState.classList.remove("hidden");
+                return;
+            }
+            if (emptyState) emptyState.classList.add("hidden");
+
+            if (tbody) {
+                tbody.innerHTML = filtered.map((stu, idx) => {
+                    const cl = stu.checklist || {};
+                    const done = countStudentChecklistDone(stu);
+                    const isComplete = items.length > 0 && done === items.length;
+                    return `
+                        <tr class="hover:bg-[#fdf2f4]/50 transition">
+                            <td class="py-3 px-3 text-center font-bold text-slate-600">${idx + 1}</td>
+                            <td class="py-3 px-4">
+                                <div class="font-bold text-slate-900">${escapeHtml(stu.name)}</div>
+                                <div class="text-[11px] font-semibold text-slate-500">${escapeHtml(getBranchDisplayName(stu.branch))} • ${escapeHtml(stu.age)}</div>
+                            </td>
+                            ${items.map(it => `
+                                <td class="py-3 px-2 text-center">
+                                    <input type="checkbox" ${cl[it.key] ? "checked" : ""} onchange="toggleStudentChecklist('${stu.id}', '${it.key}', this.checked)" class="w-4 h-4 accent-[#882d3c] rounded cursor-pointer">
+                                </td>
+                            `).join("")}
+                            <td class="py-3 px-3 text-center">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${isComplete ? 'bg-[#ecfdf5] text-[#047857] border border-[#a7f3d0]' : 'bg-amber-50 text-amber-800 border border-amber-200'}">${done}/${items.length}</span>
+                            </td>
+                            <td class="py-3 px-3">
+                                <input type="text" value="${escapeHtml(stu.checklistNote || '')}" onchange="updateStudentChecklistNote('${stu.id}', this.value)" placeholder="Catatan..." class="w-full px-2.5 py-1 rounded-xl bg-[#fdf2f4] border border-[#ebd3d7] text-xs font-semibold focus:outline-none focus:border-[#882d3c]">
+                            </td>
+                        </tr>
+                    `;
+                }).join("");
+            }
+
+            if (mobileBox) {
+                mobileBox.innerHTML = filtered.map((stu, idx) => {
+                    const cl = stu.checklist || {};
+                    const done = countStudentChecklistDone(stu);
+                    const isComplete = items.length > 0 && done === items.length;
+                    return `
+                        <div class="rounded-2xl bg-white border border-[#ebd3d7] p-3.5 shadow-burgundy space-y-2.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="w-5 h-5 rounded-full bg-[#882d3c] text-white text-[11px] font-bold flex items-center justify-center">${idx + 1}</span>
+                                        <span class="text-xs font-bold text-[#5c1824]">${escapeHtml(getBranchDisplayName(stu.branch))} • ${escapeHtml(stu.age)}</span>
+                                    </div>
+                                    <h4 class="text-sm font-bold text-slate-900 mt-1">${escapeHtml(stu.name)}</h4>
+                                </div>
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold shrink-0 ${isComplete ? 'bg-[#ecfdf5] text-[#047857] border border-[#a7f3d0]' : 'bg-amber-50 text-amber-800 border border-amber-200'}">${done}/${items.length}</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                ${items.map(it => `
+                                    <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border text-xs font-bold cursor-pointer ${cl[it.key] ? 'bg-[#ecfdf5] border-[#a7f3d0] text-[#047857]' : 'bg-[#fdf2f4]/60 border-[#ebd3d7] text-slate-700'}">
+                                        <input type="checkbox" ${cl[it.key] ? "checked" : ""} onchange="toggleStudentChecklist('${stu.id}', '${it.key}', this.checked)" class="w-4 h-4 accent-[#882d3c] rounded">
+                                        <span class="truncate">${escapeHtml(it.label)}</span>
+                                    </label>
+                                `).join("")}
+                            </div>
+                            <input type="text" value="${escapeHtml(stu.checklistNote || '')}" onchange="updateStudentChecklistNote('${stu.id}', this.value)" placeholder="Catatan semakan..." class="w-full px-3 py-1.5 rounded-xl bg-[#fdf2f4] border border-[#ebd3d7] text-xs font-semibold focus:outline-none focus:border-[#882d3c]">
+                        </div>
+                    `;
+                }).join("");
+            }
         }
 
-        function closeFeeModal() {
-            document.getElementById("feeModal").classList.add("hidden");
+        function toggleStudentChecklist(studentId, itemKey, checked) {
+            const idx = appState.students.findIndex(s => s.id === studentId);
+            if (idx === -1) return;
+            if (!appState.students[idx].checklist) appState.students[idx].checklist = {};
+            appState.students[idx].checklist[itemKey] = Boolean(checked);
+            appState.students[idx].updatedAt = new Date().toISOString();
+            persistStudents();
+            renderAdminChecklistView();
+            syncWithGoogleSheets("push", true);
         }
 
-        function setCustomFeeLabel(label) {
-            document.getElementById("feeCustomLabel").value = label;
+        function updateStudentChecklistNote(studentId, noteVal) {
+            const idx = appState.students.findIndex(s => s.id === studentId);
+            if (idx === -1) return;
+            appState.students[idx].checklistNote = (noteVal || "").trim();
+            appState.students[idx].updatedAt = new Date().toISOString();
+            persistStudents();
+            syncWithGoogleSheets("push", true);
         }
 
-        function toggleFeePaidUI() {
-            const isPaid = document.getElementById("feeIsPaid").checked;
-            const lbl = document.getElementById("feePaidSwitchLabel");
-            if (isPaid) {
-                lbl.textContent = "Sudah Bayar";
-                lbl.className = "ml-2.5 text-xs font-extrabold text-[#047857]";
+        /* ============================================================================
+           5. DASHBOARD KESELURUHAN & CARTA ADMIN
+           ============================================================================ */
+        function renderDashboard() {
+            const yr = appState.activeYear;
+            document.getElementById("bannerYearLabel").textContent = yr;
+            document.querySelectorAll(".kpi-year-text").forEach(el => el.textContent = yr);
+
+            const list = appState.students.filter(s => s.year === yr);
+            const total = list.length;
+            const male = list.filter(s => s.gender === "Lelaki").length;
+            const female = list.filter(s => s.gender === "Perempuan").length;
+
+            document.getElementById("kpiTotalStudents").textContent = total;
+            document.getElementById("kpiMaleCount").textContent = male;
+            document.getElementById("kpiFemaleCount").textContent = female;
+
+            const tadikaOnly = list.filter(s => s.package === "Tadika Sahaja").length;
+            const tadikaTransit = list.filter(s => s.package === "Tadika & Transit").length;
+            const transitOnly = list.filter(s => s.package === "Transit Sahaja" || s.package === "Transit Tadika Luar").length;
+            document.getElementById("kpiPkgTadikaOnly").textContent = tadikaOnly;
+            document.getElementById("kpiPkgTransit").textContent = tadikaTransit;
+            document.getElementById("kpiPkgTransitSchool").textContent = transitOnly;
+            const transitPct = total > 0 ? Math.round(((tadikaTransit + transitOnly) / total) * 100) : 0;
+            document.getElementById("kpiTransitPercent").textContent = `${transitPct}%`;
+
+            const newCount = list.filter(s => s.status === "Pelajar Baru").length;
+            const oldCount = list.filter(s => s.status === "Pelajar Lama").length;
+            document.getElementById("kpiNewStudents").textContent = newCount;
+            document.getElementById("kpiOldStudents").textContent = oldCount;
+            const newPct = total > 0 ? Math.round((newCount / total) * 100) : 0;
+            const oldPct = total > 0 ? 100 - newPct : 0;
+            document.getElementById("kpiNewBar").style.width = `${newPct}%`;
+            document.getElementById("kpiOldBar").style.width = `${oldPct}%`;
+            document.getElementById("kpiNewPctText").textContent = `Baru: ${newPct}%`;
+            document.getElementById("kpiOldPctText").textContent = `Lama: ${oldPct}%`;
+
+            let totalRM = 0, paidSlots = 0, driveReceipts = 0, pendingReceipts = 0;
+            list.forEach(stu => {
+                FEE_SLOTS.forEach(slot => {
+                    const r = (stu.fees || {})[slot.key];
+                    if (r) {
+                        if (r.paid) { totalRM += parseFloat(r.amount) || 0; paidSlots++; }
+                        if (r.receiptUrl) driveReceipts++;
+                        if (r.pendingReceipt) pendingReceipts++;
+                    }
+                });
+                (stu.extraFees || []).forEach(ex => {
+                    if (ex.paid) { totalRM += parseFloat(ex.amount) || 0; paidSlots++; }
+                    if (ex.receiptUrl) driveReceipts++;
+                    if (ex.pendingReceipt) pendingReceipts++;
+                });
+            });
+            document.getElementById("kpiTotalCollection").textContent = `RM ${totalRM.toFixed(0)}`;
+            document.getElementById("kpiPaidSlotsCount").textContent = paidSlots;
+            document.getElementById("kpiDriveReceiptsCount").textContent = driveReceipts;
+            const warnEl = document.getElementById("kpiPendingReceiptWarning");
+            if (warnEl) {
+                if (pendingReceipts > 0) {
+                    warnEl.classList.remove("hidden");
+                    document.getElementById("kpiPendingReceiptNum").textContent = pendingReceipts;
+                } else {
+                    warnEl.classList.add("hidden");
+                }
+            }
+
+            renderDashboardCharts(yr, list);
+            renderMatrixTable(list);
+        }
+
+        function renderDashboardCharts(yr, list) {
+            const branches = getBranchList();
+            const gBox = document.getElementById("chartGenderBranch");
+            if (gBox) {
+                const data = branches.map(b => {
+                    const sub = list.filter(s => s.branch === b.id);
+                    return {
+                        label: b.name.length > 9 ? b.name.substring(0, 8) + "…" : b.name,
+                        m: sub.filter(s => s.gender === "Lelaki").length,
+                        f: sub.filter(s => s.gender === "Perempuan").length
+                    };
+                });
+                const max = Math.max(4, ...data.flatMap(d => [d.m, d.f]));
+                const w = 320, h = 185, padT = 22, padB = 28, ch = h - padT - padB, cw = w / data.length;
+                gBox.innerHTML = `<svg viewBox="0 0 ${w} ${h}" class="w-full h-auto max-h-[195px]">
+                    <line x1="8" y1="${padT + ch}" x2="${w - 8}" y2="${padT + ch}" stroke="#ebd3d7" stroke-width="1.5"/>
+                    ${data.map((d, i) => {
+                        const cx = i * cw + cw / 2;
+                        const mh = (d.m / max) * ch, fh = (d.f / max) * ch;
+                        return `<g>
+                            <rect x="${cx - 15}" y="${padT + ch - mh}" width="13" height="${Math.max(mh, 2)}" rx="4" fill="#882d3c"/>
+                            <text x="${cx - 8.5}" y="${padT + ch - mh - 4}" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">${d.m}</text>
+                            <rect x="${cx + 2}" y="${padT + ch - fh}" width="13" height="${Math.max(fh, 2)}" rx="4" fill="#d98a98"/>
+                            <text x="${cx + 8.5}" y="${padT + ch - fh - 4}" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">${d.f}</text>
+                            <text x="${cx}" y="${h - 8}" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">${escapeHtml(d.label)}</text>
+                        </g>`;
+                    }).join("")}
+                </svg>`;
+            }
+
+            const aBox = document.getElementById("chartAgeGroup");
+            if (aBox) {
+                const groups = [
+                    { label: "3 Thn", cnt: list.filter(s => s.age === "3 Tahun").length },
+                    { label: "4 Thn", cnt: list.filter(s => s.age === "4 Tahun").length },
+                    { label: "5 Thn", cnt: list.filter(s => s.age === "5 Tahun").length },
+                    { label: "6 Thn", cnt: list.filter(s => s.age === "6 Tahun").length },
+                    { label: "Transit", cnt: list.filter(s => isStudentTransit(s)).length }
+                ];
+                const max = Math.max(4, ...groups.map(g => g.cnt));
+                const w = 320, h = 185, padT = 22, padB = 28, ch = h - padT - padB, cw = w / groups.length;
+                aBox.innerHTML = `<svg viewBox="0 0 ${w} ${h}" class="w-full h-auto max-h-[195px]">
+                    <line x1="8" y1="${padT + ch}" x2="${w - 8}" y2="${padT + ch}" stroke="#ebd3d7" stroke-width="1.5"/>
+                    ${groups.map((g, i) => {
+                        const cx = i * cw + cw / 2;
+                        const bh = (g.cnt / max) * ch;
+                        return `<g>
+                            <rect x="${cx - 14}" y="${padT + ch - bh}" width="28" height="${Math.max(bh, 2)}" rx="5" fill="#882d3c"/>
+                            <text x="${cx}" y="${padT + ch - bh - 4}" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">${g.cnt}</text>
+                            <text x="${cx}" y="${h - 8}" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">${g.label}</text>
+                        </g>`;
+                    }).join("")}
+                </svg>`;
+            }
+
+            const tBox = document.getElementById("chartYearTrend");
+            if (tBox) {
+                const trend = YEARS.map(y => ({ y, cnt: appState.students.filter(s => s.year === y).length }));
+                const max = Math.max(4, ...trend.map(t => t.cnt));
+                const w = 320, h = 185, padT = 22, padB = 28, ch = h - padT - padB, cw = w / trend.length;
+                tBox.innerHTML = `<svg viewBox="0 0 ${w} ${h}" class="w-full h-auto max-h-[195px]">
+                    <line x1="8" y1="${padT + ch}" x2="${w - 8}" y2="${padT + ch}" stroke="#ebd3d7" stroke-width="1.5"/>
+                    ${trend.map((t, i) => {
+                        const cx = i * cw + cw / 2;
+                        const bh = (t.cnt / max) * ch;
+                        return `<g>
+                            <rect x="${cx - 18}" y="${padT + ch - bh}" width="36" height="${Math.max(bh, 2)}" rx="6" fill="${t.y === yr ? '#882d3c' : '#d98a98'}"/>
+                            <text x="${cx}" y="${padT + ch - bh - 4}" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">${t.cnt}</text>
+                            <text x="${cx}" y="${h - 8}" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">${t.y}</text>
+                        </g>`;
+                    }).join("")}
+                </svg>`;
+            }
+        }
+
+        function renderMatrixTable(list) {
+            const tbody = document.getElementById("matrixTableBody");
+            const tfoot = document.getElementById("matrixTableFoot");
+            if (!tbody || !tfoot) return;
+
+            let sum3 = 0, sum4 = 0, sum5 = 0, sum6 = 0, sumT = 0, sumM = 0, sumF = 0, sumD = 0, sumRM = 0, sumAll = 0;
+
+            tbody.innerHTML = getBranchList().map(b => {
+                const sub = list.filter(s => s.branch === b.id);
+                const c3 = sub.filter(s => s.age === "3 Tahun").length;
+                const c4 = sub.filter(s => s.age === "4 Tahun").length;
+                const c5 = sub.filter(s => s.age === "5 Tahun").length;
+                const c6 = sub.filter(s => s.age === "6 Tahun").length;
+                const cT = sub.filter(s => isStudentTransit(s)).length;
+                const m = sub.filter(s => s.gender === "Lelaki").length;
+                const f = sub.filter(s => s.gender === "Perempuan").length;
+                let rm = 0, drv = 0;
+                sub.forEach(stu => {
+                    FEE_SLOTS.forEach(slot => {
+                        const r = (stu.fees || {})[slot.key];
+                        if (r) { if (r.paid) rm += parseFloat(r.amount) || 0; if (r.receiptUrl) drv++; }
+                    });
+                    (stu.extraFees || []).forEach(ex => {
+                        if (ex.paid) rm += parseFloat(ex.amount) || 0;
+                        if (ex.receiptUrl) drv++;
+                    });
+                });
+                sum3 += c3; sum4 += c4; sum5 += c5; sum6 += c6; sumT += cT; sumM += m; sumF += f; sumD += drv; sumRM += rm; sumAll += sub.length;
+                return `
+                    <tr onclick="selectBranch('${b.id}')" class="cursor-pointer hover:bg-[#fdf2f4] transition">
+                        <td class="py-3 px-4 font-bold text-[#5c1824]">${escapeHtml(b.name)}</td>
+                        <td class="py-3 px-2 text-center">${c3}</td>
+                        <td class="py-3 px-2 text-center">${c4}</td>
+                        <td class="py-3 px-2 text-center">${c5}</td>
+                        <td class="py-3 px-2 text-center">${c6}</td>
+                        <td class="py-3 px-2 text-center font-bold text-[#047857]">${cT}</td>
+                        <td class="py-3 px-3 text-center">${m} / ${f}</td>
+                        <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded-full bg-[#ecfdf5] text-[#047857] text-xs font-bold">${drv}</span></td>
+                        <td class="py-3 px-4 text-right font-bold text-[#5c1824]">RM ${rm.toFixed(0)}</td>
+                        <td class="py-3 px-4 text-right font-extrabold text-[#882d3c]">${sub.length}</td>
+                    </tr>
+                `;
+            }).join("");
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td class="py-3 px-4">JUMLAH SEMUA</td>
+                    <td class="py-3 px-2 text-center">${sum3}</td>
+                    <td class="py-3 px-2 text-center">${sum4}</td>
+                    <td class="py-3 px-2 text-center">${sum5}</td>
+                    <td class="py-3 px-2 text-center">${sum6}</td>
+                    <td class="py-3 px-2 text-center">${sumT}</td>
+                    <td class="py-3 px-3 text-center">${sumM} / ${sumF}</td>
+                    <td class="py-3 px-3 text-center">${sumD}</td>
+                    <td class="py-3 px-4 text-right">RM ${sumRM.toFixed(0)}</td>
+                    <td class="py-3 px-4 text-right">${sumAll}</td>
+                </tr>
+            `;
+        }
+
+        /* ============================================================================
+           6. PAPARAN CAWANGAN & SENARAI PELAJAR (ADMIN)
+           ============================================================================ */
+        function renderBranchView() {
+            const branchId = appState.activeBranch;
+            document.getElementById("branchViewTitle").textContent = getBranchDisplayName(branchId);
+            document.getElementById("branchViewYearBadge").textContent = appState.activeYear;
+            const renameBtn = document.getElementById("renameKmBtn");
+            if (renameBtn) {
+                if (branchId === "KM") {
+                    renameBtn.classList.remove("hidden");
+                    renameBtn.classList.add("inline-flex");
+                } else {
+                    renameBtn.classList.add("hidden");
+                    renameBtn.classList.remove("inline-flex");
+                }
+            }
+            renderStudentList();
+        }
+
+        function setAgeFilter(stageVal) {
+            appState.activeAgeFilter = stageVal;
+            renderStudentList();
+        }
+
+        function resetFilters() {
+            appState.activeAgeFilter = "ALL";
+            document.getElementById("searchInput").value = "";
+            document.getElementById("filterPackage").value = "ALL";
+            document.getElementById("filterStatus").value = "ALL";
+            document.getElementById("filterFeeStatus").value = "ALL";
+            renderStudentList();
+        }
+
+        function renderStudentList() {
+            const branchId = appState.activeBranch;
+            const yr = appState.activeYear;
+            const branchStudents = appState.students.filter(s => s.branch === branchId && s.year === yr);
+
+            const pillsBox = document.getElementById("ageFilterPills");
+            if (pillsBox) {
+                const pills = [
+                    { val: "ALL", label: "Semua", count: branchStudents.length },
+                    ...ALL_STAGES.map(st => ({
+                        val: st,
+                        label: st
+                            .replace("Tahun ", "Thn ")
+                            .replace("Pra Sekolah (5 Tahun)", "Pra 5 Thn")
+                            .replace("Pra Sekolah (6 Tahun)", "Pra 6 Thn")
+                            .replace("KEMAS (5 Tahun)", "KEMAS 5 Thn")
+                            .replace("KEMAS (6 Tahun)", "KEMAS 6 Thn")
+                            .replace("Tadika Luar", "Tdk Luar"),
+                        count: branchStudents.filter(s => s.age === st).length
+                    }))
+                ];
+                pillsBox.innerHTML = pills.map(p => {
+                    const active = appState.activeAgeFilter === p.val;
+                    return `<button type="button" onclick="setAgeFilter('${p.val}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition inline-flex items-center gap-1 ${active ? 'bg-burgundy-gradient text-white shadow-burgundy' : 'bg-[#fdf2f4] hover:bg-[#fae4e8] text-[#5c1824] border border-[#ebd3d7]'}">
+                        <span>${p.label}</span>
+                        <span class="px-1.5 rounded-full text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-white text-[#882d3c]'}">${p.count}</span>
+                    </button>`;
+                }).join("");
+            }
+
+            const q = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
+            const pkgVal = document.getElementById("filterPackage")?.value || "ALL";
+            const statusVal = document.getElementById("filterStatus")?.value || "ALL";
+            const feeStatusVal = document.getElementById("filterFeeStatus")?.value || "ALL";
+
+            const filtered = branchStudents.filter(stu => {
+                if (appState.activeAgeFilter !== "ALL" && stu.age !== appState.activeAgeFilter) return false;
+                if (pkgVal !== "ALL" && stu.package !== pkgVal) return false;
+                if (statusVal !== "ALL" && stu.status !== statusVal) return false;
+
+                if (feeStatusVal !== "ALL") {
+                    const regPaid = Boolean((stu.fees || {}).daftar && stu.fees.daftar.paid);
+                    const hasDrive = Object.values(stu.fees || {}).some(r => Boolean(r && r.receiptUrl)) || (stu.extraFees || []).some(ex => Boolean(ex && ex.receiptUrl));
+                    const hasPending = Object.values(stu.fees || {}).some(r => Boolean(r && r.pendingReceipt)) || (stu.extraFees || []).some(ex => Boolean(ex && ex.pendingReceipt));
+                    if (feeStatusVal === "REG_PAID" && !regPaid) return false;
+                    if (feeStatusVal === "REG_UNPAID" && regPaid) return false;
+                    if (feeStatusVal === "HAS_DRIVE_RECEIPT" && !hasDrive) return false;
+                    if (feeStatusVal === "PENDING_RECEIPT" && !hasPending) return false;
+                }
+
+                if (q) {
+                    const hay = [stu.name, stu.className, stu.age, stu.receiptNo, stu.motherPhone, stu.fatherPhone, stu.remark].join(" ").toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            document.getElementById("filteredCountLabel").textContent = filtered.length;
+            const tbody = document.getElementById("desktopStudentTableBody");
+            const mobileBox = document.getElementById("mobileStudentCardsContainer");
+            const emptyState = document.getElementById("emptyStudentState");
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = "";
+                mobileBox.innerHTML = "";
+                emptyState.classList.remove("hidden");
+                return;
+            }
+            emptyState.classList.add("hidden");
+
+            const buildFeePills = (stu) => {
+                const slots = FEE_SLOTS.map(slot => {
+                    const r = (stu.fees || {})[slot.key] || {};
+                    const cls = r.pendingReceipt
+                        ? "bg-amber-100 text-amber-900 border-amber-300"
+                        : (r.paid ? "bg-[#ecfdf5] text-[#047857] border-[#a7f3d0]" : "bg-[#fdf2f4] text-slate-600 border-[#ebd3d7]");
+                    return `<button type="button" onclick="openFeeModal('${stu.id}', '${slot.key}')" class="px-2 py-0.5 rounded-full border text-[10px] font-bold transition hover:opacity-80 ${cls}">
+                        ${slot.label}${r.pendingReceipt ? ' !' : ''}${r.receiptUrl ? ' <i class="fa-brands fa-google-drive"></i>' : ''}
+                    </button>`;
+                }).join("");
+                const extras = (stu.extraFees || []).map((ex, i) => `
+                    <button type="button" onclick="openFeeModal('${stu.id}', 'EXTRA', ${i})" class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${ex.paid ? 'bg-sky-50 text-sky-800 border-sky-200' : 'bg-slate-100 text-slate-600 border-slate-200'}">
+                        ${escapeHtml(ex.label)}
+                    </button>
+                `).join("");
+                return `<div class="flex flex-wrap gap-1">${slots}${extras}<button type="button" onclick="openFeeModal('${stu.id}', 'EXTRA', -1)" class="px-2 py-0.5 rounded-full border border-dashed border-[#882d3c] text-[#882d3c] text-[10px] font-bold hover:bg-[#fdf2f4]">+ Lain</button></div>`;
+            };
+
+            tbody.innerHTML = filtered.map((stu, idx) => `
+                <tr class="hover:bg-[#fdf2f4]/50 transition align-top">
+                    <td class="py-3 px-4 text-center font-bold text-slate-600">${idx + 1}</td>
+                    <td class="py-3 px-4">
+                        <div class="font-bold text-slate-900">${escapeHtml(stu.name)}</div>
+                        <div class="flex flex-wrap items-center gap-1 mt-1">
+                            <span class="px-2 py-0.5 rounded-full bg-[#f9eaed] text-[#5c1824] text-[10px] font-bold">${escapeHtml(stu.gender)}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">${escapeHtml(stu.status)}</span>
+                            ${stu.receiptNo ? `<span class="px-2 py-0.5 rounded-full bg-[#ecfdf5] text-[#047857] text-[10px] font-bold">Resit: ${escapeHtml(stu.receiptNo)}</span>` : ""}
+                        </div>
+                        ${stu.remark ? `<div class="text-[11px] text-amber-800 mt-1">${escapeHtml(stu.remark)}</div>` : ""}
+                    </td>
+                    <td class="py-3 px-4">${buildTeacherParentPhonesHtml(stu)}</td>
+                    <td class="py-3 px-3 text-center">
+                        <span class="px-2.5 py-0.5 rounded-full bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7] text-xs font-bold block">${escapeHtml(stu.age)}</span>
+                        ${stu.className ? `<span class="text-[11px] text-slate-500 block mt-0.5">${escapeHtml(stu.className)}</span>` : ""}
+                    </td>
+                    <td class="py-3 px-3 text-center">
+                        <span class="px-2.5 py-0.5 rounded-full bg-[#fbf0ee] text-[#61231f] text-xs font-bold">${escapeHtml(stu.package)}</span>
+                    </td>
+                    <td class="py-3 px-4">${buildFeePills(stu)}</td>
+                    <td class="py-3 px-4 text-right whitespace-nowrap">
+                        <button onclick="openStudentModal('${stu.id}')" class="w-8 h-8 rounded-full bg-[#fdf2f4] hover:bg-[#fae4e8] text-[#882d3c] border border-[#ebd3d7] inline-flex items-center justify-center mr-1" title="Sunting"><i class="fa-solid fa-pen text-xs"></i></button>
+                        <button onclick="confirmDeleteStudent('${stu.id}')" class="w-8 h-8 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 inline-flex items-center justify-center" title="Padam"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                    </td>
+                </tr>
+            `).join("");
+
+            mobileBox.innerHTML = filtered.map((stu, idx) => `
+                <div class="rounded-2xl bg-white border border-slate-200/80 p-3.5 shadow-burgundy space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="w-5 h-5 rounded-full bg-[#882d3c] text-white text-[11px] font-bold flex items-center justify-center">${idx + 1}</span>
+                                <span class="px-2 py-0.5 rounded-full bg-[#fdf2f4] text-[#882d3c] text-[11px] font-bold">${escapeHtml(stu.age)}</span>
+                                <span class="px-2 py-0.5 rounded-full bg-[#fbf0ee] text-[#61231f] text-[11px] font-bold">${escapeHtml(stu.package)}</span>
+                            </div>
+                            <h4 class="text-sm font-bold text-slate-900 mt-1">${escapeHtml(stu.name)}</h4>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="openStudentModal('${stu.id}')" class="p-2 rounded-full bg-[#fdf2f4] text-[#882d3c] border border-[#ebd3d7]"><i class="fa-solid fa-pen text-xs"></i></button>
+                            <button onclick="confirmDeleteStudent('${stu.id}')" class="p-2 rounded-full bg-rose-50 text-rose-700 border border-rose-200"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                        </div>
+                    </div>
+                    <div>${buildTeacherParentPhonesHtml(stu)}</div>
+                    <div class="pt-1 border-t border-slate-100">${buildFeePills(stu)}</div>
+                </div>
+            `).join("");
+        }
+
+        /* ============================================================================
+           7. MODAL DAFTAR / SUNTING / PADAM PELAJAR
+           ============================================================================ */
+        function openStudentModal(editId = "") {
+            const branchSel = document.getElementById("stuBranch");
+            if (branchSel) {
+                branchSel.innerHTML = getBranchList().map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join("");
+            }
+
+            const siblingsContainer = document.getElementById("siblingsListContainer");
+            const siblingsSection = document.getElementById("siblingsSection");
+            const addSiblingBtn = document.getElementById("addSiblingRowBtn");
+            if (siblingsContainer) siblingsContainer.innerHTML = "";
+            if (siblingsSection) siblingsSection.classList.add("hidden");
+
+            if (editId) {
+                const stu = appState.students.find(s => s.id === editId);
+                if (!stu) return;
+                document.getElementById("studentModalTitle").textContent = "Sunting Rekod Pelajar";
+                document.getElementById("editStudentId").value = stu.id;
+                document.getElementById("stuBranch").value = stu.branch;
+                document.getElementById("stuYear").value = stu.year;
+                document.getElementById("stuName").value = stu.name;
+                document.getElementById("stuAge").value = stu.age;
+                document.getElementById("stuClassName").value = stu.className || "";
+                document.getElementById("stuGender").value = stu.gender || "Lelaki";
+                document.getElementById("stuPackage").value = stu.package || "Tadika Sahaja";
+                document.getElementById("stuStatus").value = stu.status || "Pelajar Baru";
+                document.getElementById("stuReceiptNo").value = stu.receiptNo || "";
+                document.getElementById("stuMotherPhone").value = stu.motherPhone || "";
+                document.getElementById("stuFatherPhone").value = stu.fatherPhone || "";
+                document.getElementById("stuRemark").value = stu.remark || "";
+                document.getElementById("stuTakeMengaji").checked = Boolean(stu.takeMengaji);
+                document.getElementById("stuMengajiPaid").checked = Boolean(stu.mengajiPaid);
+                document.getElementById("stuMengajiNote").value = stu.mengajiNote || "";
+                if (addSiblingBtn) addSiblingBtn.classList.add("hidden");
             } else {
-                lbl.textContent = "Belum Bayar";
-                lbl.className = "ml-2.5 text-xs font-extrabold text-slate-600";
+                document.getElementById("studentModalTitle").textContent = "Daftar Pelajar Tadika & Transit";
+                document.getElementById("editStudentId").value = "";
+                const defaultBranch = getBranchList().some(b => b.id === appState.activeBranch) ? appState.activeBranch : "Villa Putra";
+                document.getElementById("stuBranch").value = defaultBranch;
+                document.getElementById("stuYear").value = appState.activeYear;
+                document.getElementById("stuName").value = "";
+                document.getElementById("stuAge").value = "5 Tahun";
+                document.getElementById("stuClassName").value = "";
+                document.getElementById("stuGender").value = "Lelaki";
+                document.getElementById("stuPackage").value = "Tadika Sahaja";
+                document.getElementById("stuStatus").value = "Pelajar Baru";
+                document.getElementById("stuReceiptNo").value = "";
+                document.getElementById("stuMotherPhone").value = "";
+                document.getElementById("stuFatherPhone").value = "";
+                document.getElementById("stuRemark").value = "";
+                document.getElementById("stuTakeMengaji").checked = false;
+                document.getElementById("stuMengajiPaid").checked = false;
+                document.getElementById("stuMengajiNote").value = "";
+                if (addSiblingBtn) addSiblingBtn.classList.remove("hidden");
+            }
+
+            document.getElementById("studentModal").classList.remove("hidden");
+        }
+
+        function closeStudentModal() {
+            document.getElementById("studentModal").classList.add("hidden");
+        }
+
+        function autoAdjustPackageByStage() {
+            const stage = document.getElementById("stuAge").value;
+            const pkgSel = document.getElementById("stuPackage");
+            if (!pkgSel) return;
+            if (stage === "Tadika Luar") {
+                pkgSel.value = "Transit Tadika Luar";
+            } else if (TRANSIT_STAGES.includes(stage)) {
+                pkgSel.value = "Transit Sahaja";
+            }
+        }
+
+        function appendPendingReceiptToStudentRemark() {
+            const el = document.getElementById("stuRemark");
+            if (!el) return;
+            if (!el.value.toLowerCase().includes("belum keluar resit")) {
+                el.value = el.value.trim() ? `${el.value.trim()} (Belum Keluar Resit)` : "Belum Keluar Resit";
+            }
+        }
+
+        function addSiblingInputRow() {
+            const section = document.getElementById("siblingsSection");
+            const container = document.getElementById("siblingsListContainer");
+            if (!section || !container) return;
+            section.classList.remove("hidden");
+
+            const row = document.createElement("div");
+            row.className = "sibling-row bg-white border border-[#ebd3d7] rounded-2xl p-3 space-y-2 relative";
+            row.innerHTML = `
+                <button type="button" onclick="this.parentElement.remove(); if(!document.querySelectorAll('.sibling-row').length) document.getElementById('siblingsSection').classList.add('hidden');" class="absolute top-2 right-2 w-6 h-6 rounded-full bg-rose-50 text-rose-700 text-xs flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+                <div class="pr-7">
+                    <input type="text" class="sib-name w-full px-3 py-1.5 rounded-xl bg-[#fdf2f4] border border-[#ebd3d7] text-xs font-semibold" placeholder="Nama penuh adik-beradik...">
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <select class="sib-age px-2 py-1.5 rounded-xl bg-[#fdf2f4] border border-[#ebd3d7] text-xs font-semibold">
+                        ${ALL_STAGES.map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join("")}
+                    </select>
+                    <select class="sib-gender px-2 py-1.5 rounded-xl bg-[#fdf2f4] border border-[#ebd3d7] text-xs font-semibold">
+                        <option value="Lelaki">Lelaki</option>
+                        <option value="Perempuan">Perempuan</option>
+                    </select>
+                    <select class="sib-package px-2 py-1.5 rounded-xl bg-[#fdf2f4] border border-[#ebd3d7] text-xs font-semibold">
+                        <option value="Tadika Sahaja">Tadika Sahaja</option>
+                        <option value="Tadika & Transit">Tadika & Transit</option>
+                        <option value="Transit Sahaja">Transit Sahaja</option>
+                        <option value="Transit Tadika Luar">Transit Tadika Luar</option>
+                    </select>
+                </div>
+            `;
+            container.appendChild(row);
+        }
+
+        function saveStudentForm(event) {
+            event.preventDefault();
+            try {
+                const editId = document.getElementById("editStudentId")?.value || "";
+                const branch = document.getElementById("stuBranch")?.value || "Villa Putra";
+                const year = document.getElementById("stuYear")?.value || appState.activeYear;
+                const name = (document.getElementById("stuName")?.value || "").trim();
+                const age = document.getElementById("stuAge")?.value || "5 Tahun";
+                const className = (document.getElementById("stuClassName")?.value || "").trim();
+                const gender = document.getElementById("stuGender")?.value || "Lelaki";
+                const pkg = document.getElementById("stuPackage")?.value || "Tadika Sahaja";
+                const status = document.getElementById("stuStatus")?.value || "Pelajar Baru";
+                const receiptNo = (document.getElementById("stuReceiptNo")?.value || "").trim();
+                const motherPhone = (document.getElementById("stuMotherPhone")?.value || "").trim();
+                const fatherPhone = (document.getElementById("stuFatherPhone")?.value || "").trim();
+                const remark = (document.getElementById("stuRemark")?.value || "").trim();
+                const takeMengaji = Boolean(document.getElementById("stuTakeMengaji")?.checked);
+                const mengajiPaid = Boolean(document.getElementById("stuMengajiPaid")?.checked);
+                const mengajiNote = (document.getElementById("stuMengajiNote")?.value || "").trim();
+
+                if (!name) {
+                    showToast("Sila masukkan nama penuh pelajar.", "warning");
+                    document.getElementById("stuName")?.focus();
+                    return;
+                }
+
+                if (editId) {
+                    const idx = appState.students.findIndex(s => s.id === editId);
+                    if (idx !== -1) {
+                        appState.students[idx] = {
+                            ...appState.students[idx],
+                            branch,
+                            branchDisplayName: getBranchDisplayName(branch),
+                            year, name, age, className, gender,
+                            package: pkg, status, receiptNo,
+                            motherPhone, fatherPhone, remark,
+                            takeMengaji, mengajiPaid, mengajiNote,
+                            updatedAt: new Date().toISOString()
+                        };
+                    }
+                    showToast(`Rekod "${name}" berjaya dikemas kini.`, "success");
+                } else {
+                    const now = new Date().toISOString();
+                    appState.students.unshift({
+                        id: "STU-" + Date.now() + "-" + Math.random().toString(36).substring(2, 6).toUpperCase(),
+                        branch,
+                        branchDisplayName: getBranchDisplayName(branch),
+                        year, name, age, className, gender,
+                        package: pkg, status, receiptNo,
+                        motherPhone, fatherPhone, remark,
+                        takeMengaji, mengajiPaid, mengajiNote,
+                        fees: {}, extraFees: [],
+                        updatedAt: now
+                    });
+
+                    document.querySelectorAll(".sibling-row").forEach((row, i) => {
+                        const sibName = (row.querySelector(".sib-name")?.value || "").trim();
+                        if (!sibName) return;
+                        appState.students.unshift({
+                            id: "STU-SIB-" + Date.now() + "-" + i + "-" + Math.random().toString(36).substring(2, 5).toUpperCase(),
+                            branch,
+                            branchDisplayName: getBranchDisplayName(branch),
+                            year,
+                            name: sibName,
+                            age: row.querySelector(".sib-age")?.value || "5 Tahun",
+                            className: "",
+                            gender: row.querySelector(".sib-gender")?.value || "Lelaki",
+                            package: row.querySelector(".sib-package")?.value || "Tadika Sahaja",
+                            status, receiptNo, motherPhone, fatherPhone, remark,
+                            takeMengaji: false, mengajiPaid: false, mengajiNote: "",
+                            fees: {}, extraFees: [],
+                            updatedAt: now
+                        });
+                    });
+
+                    showToast(`Pelajar "${name}" berjaya didaftarkan.`, "success");
+                }
+
+                persistStudents();
+                closeStudentModal();
+                renderAll();
+                syncWithGoogleSheets("push", true);
+            } catch (err) {
+                console.error("Ralat saveStudentForm:", err);
+                showToast("Ralat semasa menyimpan pelajar: " + (err.message || err), "error");
             }
         }
 
@@ -3444,12 +4108,17 @@
                         }
                         if (Array.isArray(data.sambungList) && data.sambungList.length > 0) {
                             appState.sambungList = mergeStudentsSmart(appState.sambungList, data.sambungList);
-                            persistSambung();
                         }
                         if (data.students.length === 0 && appState.students.length > 0) {
                             await syncWithGoogleSheets("push", true);
                         } else if (data.students.length > 0) {
                             appState.students = mergeStudentsSmart(appState.students, data.students);
+                            // Buang mana-mana rekod sambung yang sudah pun dipindahkan ke senarai rasmi (dari peranti lain)
+                            const paidSambungIds = new Set(appState.students.map(s => s.fromSambungId).filter(Boolean));
+                            if (paidSambungIds.size > 0) {
+                                appState.sambungList = appState.sambungList.filter(item => !paidSambungIds.has(item.id));
+                                persistSambung();
+                            }
                             persistStudents();
                             renderAll();
                             if (!silent) showToast(`Berjaya segerak ${appState.students.length} rekod dengan Google Sheets.`, "success");
